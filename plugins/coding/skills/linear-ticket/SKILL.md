@@ -33,7 +33,7 @@ Call `linear_get_user` with `"me"` to get the authenticated user. Note their `te
 
 Default the team to the user's team. If the user belongs to multiple teams, pick the most likely one from context (e.g., the team mentioned in conversation) or default to the first one. Only ask if the choice is genuinely ambiguous.
 
-Call `linear_list_issue_statuses` for the resolved team to find the default status (e.g. "Todo" or "Backlog").
+Call `linear_list_issue_statuses` for the resolved team to find the default status (e.g. "Todo" or "Backlog"). Use that status. Use a triage status (e.g. "Triage") only when the user explicitly asks for it.
 
 ---
 
@@ -142,6 +142,7 @@ Call `linear_get_issue` on the returned issue ID to verify creation.
 ## Key facts
 
 - Priority `4` = Low (counter-intuitive — higher number = lower priority)
+- Never set a triage status (e.g. "Triage") unless the user explicitly asks for it — even when the team has one
 - Omitting optional fields (`cycle`, `project`) is fine — do not pass `null`
 - The Linear MCP tools accept real newlines in markdown; do not use `\n` literals
 - `linear_save_issue` accepts names or IDs for `team`, `state`, `assignee`, `labels`, `cycle`, `project` — no need to resolve everything to IDs first
