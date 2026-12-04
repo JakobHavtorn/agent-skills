@@ -27,11 +27,9 @@ import sys
 from datetime import date, timedelta
 
 SECTION_RE = re.compile(r'## <linear-date date="(\d{4}-\d{2}-\d{2})"')
-ROW_RE = re.compile(
-    r'^\|\s*<user id="[^"]*"\s+label="([^"]+)"[^>]*?/>\s*\|\s*(.*?)\s*\|$'
-)
+ROW_RE = re.compile(r'^\|\s*<user id="[^"]*"\s+label="([^"]+)"[^>]*?/>\s*\|\s*(.*?)\s*\|$')
 USER_TAG_RE = re.compile(r'<user id="[^"]*"\s+label="([^"]+)"[^>]*/>')
-UNESCAPE_RE = re.compile(r'\\([\\`*_{}\[\]()#+\-.!|>~])')
+UNESCAPE_RE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|>~])")
 
 
 def extract_markdown(raw):
@@ -114,10 +112,8 @@ def render_section(body):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("files", nargs="*", default=["-"],
-                    help="Document markdown files, or - for stdin")
-    ap.add_argument("--days", type=int, default=10,
-                    help="Keep standups from the last N days (default 10)")
+    ap.add_argument("files", nargs="*", default=["-"], help="Document markdown files, or - for stdin")
+    ap.add_argument("--days", type=int, default=10, help="Keep standups from the last N days (default 10)")
     args = ap.parse_args()
 
     chunks = []
