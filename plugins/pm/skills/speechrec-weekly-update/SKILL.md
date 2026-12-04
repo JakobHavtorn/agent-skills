@@ -85,30 +85,30 @@ Note any items representing meaningful progress, blockers, or newly completed wo
 
 **Part 2 - Projects:** Call MCP `list_projects` for the Speech Recognition team with `state: "in_progress"`, plus a second call with no state filter but `updatedAt: "-P14D"` to catch projects recently moved to paused, blocked, or completed. Use flat top-level parameters (same shape as `list_issues`): `team: "Speech Recognition"`, `state: "in_progress"`, `limit: 50`. Deduplicate. For each project returned, call MCP `get_status_updates` with `type: "project"` (required), `project: "P-SR-XXXX"`, `limit: 2` to retrieve the two most recent project updates and read them. Use these updates (not just the project name) as the source of truth for current project status (if it is recent). If a project has no status updates or they are stale (>14 days old), fall back to inferring status from the issue activity fetched in Part 1 — look for issues in that project among recently completed, in-progress, and in-review items. Note: `tool_call` accepts only one tool invocation per call for MCP tools — issue multiple `tool_call` calls in parallel within the same assistant turn.
 
-### 2d. Fetch standup notes (Slack Canvas)
+### 2d. Fetch standup notes (Linear cycle documents)
 
 **Used for:** granular ground truth — adds week-level detail (what shipped, what's still in flight) to the status portion of the consolidated section and surfaces blockers and follow-ups that become **Priority topics** or **Other notes**.
 
-The canvas is too large to fit in context, so Claude Code's harness automatically saves the full result to a temp file instead. This is expected — not an error. Follow these steps:
+Standup notes live in Linear: one `Stand-ups — Cycle NN` document per Speech Recognition cycle, attached to that cycle. Each document holds one `## <linear-date date="YYYY-MM-DD">` section per standup with a Person/Status table. See `references/linear.md` for the convention and how to create the document for a new cycle.
 
-**Part 1**: Call MCP `slack_read_canvas` with `canvas_id: F09LCH57KRQ`. The harness will intercept the oversized result, write it to a file, and return a message like "result exceeds maximum allowed tokens, output saved to `<FILE_PATH>`". Note that file path.
+**Part 1 — locate the documents.** Call MCP `list_cycles` with `teamId: "SR"`, `type: "current"`; note the cycle `number` (N) and its `startsAt`. Call MCP `list_documents` with `query: "Stand-ups Cycle N"`, `fields: ["id", "title", "url"]`, and pick the result whose title is exactly `Stand-ups — Cycle N`. If fewer than 10 days have passed since `startsAt`, the window reaches into the previous cycle — locate that document the same way with `N-1`. If no exact title match exists, fall back to matching by content: `list_documents` with `query: "Stand-ups"`, `orderBy: "updatedAt"`, then `get_document` on the newest candidates and keep the documents whose `<linear-date` headers fall inside the target cycles' date ranges.
 
-**Part 2**: Run the extractor script that ships with this skill, passing the file path from the error:
+**Part 2 — extract the standups.** Call MCP `get_document` for each located document, then run the extractor that ships with this skill. Pass the tool-result file if the harness spilled one, or pipe the `get_document` result through stdin; the script accepts the raw JSON or the document markdown:
 
 ```bash
-python3 <skill-dir>/scripts/extract_recent_standups.py <FILE_PATH>
+python3 <skill-dir>/scripts/extract_recent_standups.py - --days 10 << 'EOF'
+<get_document result or document markdown>
+EOF
 ```
 
 Resolve `<skill-dir>` from this skill's installed location (the directory containing this `SKILL.md`).
 
-It parses the JSON dump, splits the canvas markdown on `## ![](slack_date:YYYY-MM-DD)` headers, and prints only the sections from the last 10 days.
+It prints one block per standup from the last 10 days (`--days` to override): date header, one `name:` entry per participant with their bullets, plus any notes. It skips future-dated template sections and participants without updates. Names come from the document itself — no ID mapping is needed.
 
-**Part 3**: Parse the printed sections. The canvas uses `## ![](slack_date:YYYY-MM-DD)` as section headers. Each section lists team members by Slack user ID with their standup update. Extract:
+**Part 3 — parse the printed blocks.** Extract:
 - Items completed or newly deployed
 - Items still in progress and their current state
 - Blockers, questions, and follow-up items
-
-User ID → name mappings: see `references/slack.md` for the full mapping table.
 
 ---
 
@@ -175,4 +175,5 @@ Report any issues encountered during the process of executing this skill (e.g. m
 
 ## Reference Files
 
-- `references/slack.md` — Slack channel IDs, canvas IDs, user-ID-to-name mappings, and how to send the weekly message (5000-char limit, threaded chunks, paste-ready fallback)
+- `references/slack.md` — Slack channel IDs, status-message recipient mentions, and how to send the weekly message (5000-char limit, threaded chunks, paste-ready fallback)
+- `references/linear.md` — where standup notes live: cycle-document convention, discovery queries, and the table format
