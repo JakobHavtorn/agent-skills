@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Print standup notes from Linear cycle documents, keeping the last N days.
 
-Input is the markdown of one or more "Stand-ups — Cycle NN" Linear documents
+Input is the markdown of one or more "Stand-ups (YY.NN)" Linear documents
 (fetched with Linear MCP `get_document`). Accepts file paths, or `-` for stdin.
 A raw tool-result JSON blob also works — the script extracts `content`.
 
