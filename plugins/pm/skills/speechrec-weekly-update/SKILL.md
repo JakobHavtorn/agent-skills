@@ -67,7 +67,7 @@ The cycle name in the **status & goals** section header (step 3) is always the *
 
 Echo back to the user: both cycles' names + dates, which cycle was chosen as forward-looking (and why, in one line), and the goals for both cycles.
 
-### 2c. Fetch selected Linear proje cts and tickets:
+### 2c. Fetch selected Linear projects and tickets:
 
 **Used for:** primary source of truth for the **status portion** of the consolidated status & goals section — project `get_status_updates` give the authoritative current state, and recent tickets surface concrete progress, blockers, and candidates for **Priority topics**.
 
