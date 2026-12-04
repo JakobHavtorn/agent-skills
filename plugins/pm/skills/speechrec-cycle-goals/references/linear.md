@@ -1,4 +1,4 @@
-# Linear Cycle and Ticket Queries
+# Linear Cycle, Ticket, and Goals-Document Queries
 
 ## Team
 
@@ -7,7 +7,7 @@
 
 ## Get cycles
 
-Fire all three `list_cycles` calls in parallel — no dependency on Notion:
+Fire all three `list_cycles` calls in parallel:
 
 | Call | Returns |
 |---|---|
@@ -31,9 +31,29 @@ list_issues(
 
 Run this for both the outgoing cycle (required) and the upcoming cycle (optional — tickets already scoped tell you what's planned vs. aspirational).
 
+## Goals documents
+
+One `Goals (YY.NN)` document per SR cycle, team SR: `YY` is the two-digit year the cycle starts in, `NN` is the cycle number (e.g. cycle 43 starting 2026-12-06 → `Goals (26.43)`). Documents for cycles that exist in Linear are attached to that cycle. The team's Linear cycles start at 29, so the older backported documents (`Goals (25.05)`–`Goals (26.28)`) are standalone team documents. Content is flat markdown: one `### N. <title>` header per goal in order, optionally followed by a short factual paragraph (ticket IDs, what shipped vs. pending, target dates).
+
+### Locating a cycle's Goals document
+
+The Linear API cannot filter documents by cycle, so discover by title:
+
+1. Compute the title from the cycle's `number` and the two-digit year of its `startsAt`.
+2. `list_documents` with `query: "Goals ("`, `fields: ["id", "title", "url"]` → pick the result whose title is exactly `Goals (YY.NN)`.
+3. `get_document` to read its content.
+
+### Writing goals back (only when user asks)
+
+If the user explicitly asks to write the draft into Linear, use `save_document`:
+
+- Document exists: pass its `id` with the new `content`.
+- Document missing: create it with `title: "Goals (YY.NN)"`, `cycle: NN`, `team: "SR"`. For a cycle that doesn't exist in Linear, pass `team: "SR"` alone — the document becomes a standalone team document.
+- Content format: one `### N. <title>` header per goal in order, the goal's 1-2 factual sentences as a paragraph beneath. Write ticket IDs as plain `SR-XXXX` text — Linear links them to the issues automatically.
+
 ## Interpreting results
 
-Group outgoing cycle's issues by `project` — that grouping maps to goal-level themes on the Sprint Planning page. For each theme, note:
+Group outgoing cycle's issues by `project` — that grouping maps to goal-level themes in the Goals document. For each theme, note:
 
 | Status type | Meaning for goal drafting |
 |---|---|
@@ -41,4 +61,4 @@ Group outgoing cycle's issues by `project` — that grouping maps to goal-level 
 | In Progress / In Review / In QA | Still active — carry forward phrased as what's still needed |
 | Todo | Planned but not started — carry forward as-is or merge into a broader theme |
 
-Cross-reference against the outgoing cycle's Notion `Goals` text. Where they diverge — something planned but never started, or something shipped that wasn't originally a stated goal — surface it.
+Cross-reference against the outgoing cycle's Goals document. Where they diverge — something planned but never started, or something shipped that wasn't originally a stated goal — surface it.
