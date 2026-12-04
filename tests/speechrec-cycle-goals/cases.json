@@ -1,9 +1,9 @@
 {
   "should_trigger": [
-    "Draft the sprint goals for the next SR cycle",
+    "Draft the cycle goals for the next SR cycle",
     "What should our goals be for Juno?",
     "Help me prepare for cycle planning — draft the goals",
-    "Fill in the Goals for the new cycle entry on the Sprint Planning page",
+    "Fill in the goals in the upcoming cycle's Goals (26.43) Linear document",
     "Draft sprint goals biweekly for the next cycle"
   ],
   "should_not_trigger": [
