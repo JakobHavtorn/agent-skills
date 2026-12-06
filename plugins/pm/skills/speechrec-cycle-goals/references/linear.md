@@ -11,9 +11,11 @@ Fire all three `list_cycles` calls in parallel:
 
 | Call | Returns |
 |---|---|
-| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "previous")` | Outgoing cycle |
-| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "current")` | Current cycle (may equal outgoing) |
-| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "next")` | Upcoming cycle |
+| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "previous")` | Previous cycle |
+| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "current")` | Current cycle |
+| `list_cycles(teamId: "70db986a-d0a7-40fe-8894-132948e77ebe", type: "next")` | Next cycle |
+
+Map the results by start dates: **upcoming** is the next cycle to start (the cycle you draft goals for), and **outgoing** is the most recent cycle that started before the upcoming one. At cycle start, current = upcoming and previous = outgoing; mid-cycle, current = outgoing and next = upcoming.
 
 If the user named the cycle explicitly (e.g. "draft goals for Juno"), query that cycle by name instead of using previous/current/next.
 
