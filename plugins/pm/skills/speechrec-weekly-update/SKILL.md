@@ -3,7 +3,7 @@ name: speechrec-weekly-update
 description: >-
   Composes the pre-read status update for the weekly Speech Recognition sync
   call, ready to post in the team Slack channel. Gathers context from the
-  previous status post, Notion sprint planning, Linear project updates,
+  previous status post, Linear cycle goals, Linear project updates,
   recent standup notes, and recent messages in the internal Speech
   Recognition channel. This skill should be used when the user asks for the
   weekly Speech Recognition status update, sync call pre-read, or weekly
@@ -47,19 +47,21 @@ Run the following steps to gather context for the status update. Delegate each s
 - Skim for: customer issues raised, blockers surfaced, decisions made, PR/release announcements — anything that should appear in the status update or as a discussion topic. Skip the previous status thread itself (already fetched in Part 1).
 - For any parent message that has replies (`reply_count > 0`) and looks substantive (customer feedback, bug reports, blockers, decisions, anything you might cite), follow up with `slack_read_thread` on that message's `ts` to read the replies. Run these thread fetches in parallel where possible. Resolutions, additional context, and decisions often live in the thread rather than the parent message.
 
-### 2b. Current and upcoming cycle goals (Notion)
+### 2b. Current and upcoming cycle goals (Linear)
 
 **Used for:** primary source for the **forward-looking goals** that annotate each in-progress item in the consolidated status & goals section, and frames which items count as "this cycle" for the status portion.
 
-Fetch the Sprint Planning page and find the relevant cycle entries:
-- Sprint Planning page: `https://www.notion.so/cortihome/Sprint-Planning-20dbef65b3ab800c85dbd99368164e20`
-- Query the data source `collection://20dbef65-b3ab-8076-8351-000b245ea82b` using MCP `notion-query-data-sources` with `mode: "rows"`, `limit: 5`, sorted by `Dates` descending. All parameters must be nested inside a single `data` object. **Filter for cycles on or before today** — sorting by `Dates` descending with limit 5 alone returns the 5 *upcoming* cycles, which often have empty goals. Add a filter: `{"type": "group", "operator": "and", "filters": [{"type": "property", "property": "Dates", "propertyType": "date", "operator": "date_is_on_or_before", "value": {"type": "relative", "value": "today"}}]}`. This returns the 5 most recent cycles up to and including today — enough to cover the current and previous cycles plus context. From the returned rows, identify the **current cycle** (today's date is between its `Dates` start and end) and the **next cycle** (start date is after the current cycle's end). Extract each cycle's `Goals` property.
+Cycle goals live in Linear: one `Goals (YY.NN)` document per Speech Recognition cycle, attached to that cycle — `YY` is the two-digit year the cycle starts in and `NN` is the cycle number (e.g. `Goals (26.43)`). Each document holds one `### N. <title>` section per goal, with a short factual paragraph. See `references/linear.md` for the convention.
+
+**Part 1 — locate the cycles.** Call MCP `list_cycles` with `teamId: "SR"` (omit `type` to get all cycles at once); pick the cycle with `isCurrent: true` and the next cycle (the earliest `startsAt` after the current cycle's `endsAt`). Note each cycle's `name`, `number`, `startsAt`, and `endsAt`.
+
+**Part 2 — read the Goals documents.** Call MCP `list_documents` with `query: "Goals ("`, `fields: ["id", "title", "url"]`, and pick the results whose titles are exactly `Goals (YY.NN)` for the current and next cycles — derive `YY` from each cycle's own `startsAt` year and `NN` from its `number` (e.g. startsAt 2026-12-06, number 43 → `Goals (26.43)`). Call MCP `get_document` on each match and extract the goals. If the next cycle's document does not exist yet, the heuristic below falls back to the current cycle's goals. If the current cycle's document is also missing, note it for step 5 — the status section is then composed without goal annotations.
 
 **Pick which cycle's goals are "forward-looking" using this heuristic:**
-- Compute `days_elapsed` (today − current cycle start) and `days_remaining` (current cycle end − today) for the current cycle.
+- Compute `days_elapsed` (today − current cycle `startsAt`) and `days_remaining` (current cycle `endsAt` − today) for the current cycle.
 - If `days_remaining > days_elapsed` (today is in the **first half** of the current cycle) → forward-looking goals = **current cycle's** goals. The section header is **`Status & goals — [CURRENT CYCLE NAME], ending [DATE]`**.
 - Otherwise (today is in the **second half** of the current cycle) → forward-looking goals = **next cycle's** goals. The section header is **`Status & goals — [CURRENT CYCLE NAME] (goals for next cycle: [NEXT CYCLE NAME], starting [DATE])`**.
-- Always surface forward-looking goals — never drop them. If today is in the second half but no next cycle is planned in Notion, fall back to the current cycle's still-open goals and label the section **`Status & goals — [CURRENT CYCLE NAME], ending [DATE] (remaining goals)`**.
+- Always surface forward-looking goals — never drop them. If today is in the second half but the next cycle's Goals document does not exist in Linear yet, fall back to the current cycle's still-open goals and label the section **`Status & goals — [CURRENT CYCLE NAME], ending [DATE] (remaining goals)`**.
 
 The cycle name in the **status & goals** section header (step 3) is always the **current cycle**, independent of which cycle's goals are being surfaced as forward-looking.
 
@@ -144,7 +146,7 @@ Here you will synthesize the information gathered in Step 2 into a concise statu
 ```
 
 Rules:
-- Each item in the status & goals list combines a concise current status (from steps 2c–2d) with the matching forward-looking goal from step 2b, separated by `; →`. The goal after the arrow must be a **full descriptive sentence** (e.g. `→ Match English model with German/French quality and update Symphony whitepaper numbers`), not a numbered reference or shorthand (e.g. do NOT write `→ 1b. Model patch - English`). Rewrite the Notion cycle goal text into a self-contained sentence the reader can understand without cross-referencing the cycle goals list. If an item has no forward-looking goal, omit the arrow and goal portion — just state the status. If a forward-looking goal has no corresponding in-progress item (new initiative not yet started), list it with the goal text alone as a full sentence, prefixed with `→`.
+- Each item in the status & goals list combines a concise current status (from steps 2c–2d) with the matching forward-looking goal from step 2b, separated by `; →`. The goal after the arrow must be a **full descriptive sentence** (e.g. `→ Match English model with German/French quality and update Symphony whitepaper numbers`), not a numbered reference or shorthand (e.g. do NOT write `→ 1b. Model patch - English`). Rewrite the cycle goal text into a self-contained sentence the reader can understand without cross-referencing the cycle goals list. If an item has no forward-looking goal, omit the arrow and goal portion — just state the status. If a forward-looking goal has no corresponding in-progress item (new initiative not yet started), list it with the goal text alone as a full sentence, prefixed with `→`.
 - When a project or item has been completed since the previous weekly update, include it in the status & goals list and append `:done:` after the item's hyperlink, separated by a single whitespace on either side (e.g. `**[Item name](URL)** :done: – [status summary]`). Do not drop completed projects until they have appeared in a weekly update message stating that they are completed — the team needs explicit closure confirmation.
 - Keep each status line to 1–2 sentences. Be specific about state: what shipped, what's in flight, what's blocked.
 - Discussion topics should be actionable: things that need a decision, alignment, or visibility — not general FYIs.
@@ -155,7 +157,7 @@ Message formatting:
 - The @mention format uses `<@USERID|name>` — preserve the user IDs from the previous message.
 - Use `**double asterisks**` for ALL bold text — section headers, item names within lists, and topic names. Single asterisks render as italic via `slack_send_message` and must not be used for bold.
 - Use numbered lists for items and topics, not bullet points.
-- Use markdown links (e.g. `[text](url)`) for any references to Notion pages, Linear tickets, or other resources.
+- Use markdown links (e.g. `[text](url)`) for any references to Linear projects, tickets, or other resources.
 - Use ticks `` for any inline code references (e.g. tool names, service names, endpoints, specific commands, language codes, or data source identifiers).
 - Add a `——————————————————————————` line (em-dashes) between each major section (after the preamble, after the status & goals list, after the topics list).
 
@@ -176,4 +178,4 @@ Report any issues encountered during the process of executing this skill (e.g. m
 ## Reference Files
 
 - `references/slack.md` — Slack channel IDs, status-message recipient mentions, and how to send the weekly message (5000-char limit, threaded chunks, paste-ready fallback)
-- `references/linear.md` — where standup notes live: cycle-document convention, discovery queries, and the table format
+- `references/linear.md` — where cycle goals and standup notes live: cycle-document conventions, discovery queries, and the standup table format
