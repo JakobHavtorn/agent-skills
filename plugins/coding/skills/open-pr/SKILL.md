@@ -132,19 +132,17 @@ git rev-parse --abbrev-ref HEAD | grep -oiE '[A-Z]+-[0-9]+$' | tr '[:lower:]' '[
 
 ## Step 6: Draft the PR description
 
-Call the Skill tool with "pr" for the body's shape: a **Summary** that is the smallest visual making the change clear (diff, call tree, file tree, or Mermaid — not prose), **Evidence** showing before/after that the change works, and a **Merge Danger** call (one-way or two-way door, plus blast radius).
-
-Add the Linear section on top of that shape — the full structure:
+Write the body from this template — Summary as the smallest visual, before/after Evidence, a Merge Danger call, and the Linear section:
 
 ```markdown
 ## Summary
 
-<smallest visual that makes the change clear — from the pr skill>
+<the smallest visual that makes the change clear — a diff, call tree, component tree, file tree, Mermaid diagram, or pseudocode block; place it next to the short text it supports>
 
 ## Evidence
 
-- **Before:** <screenshot/output/failing test run>
-  **After:** <screenshot/output/passing test run>
+- **Before:** <screenshot / output / failing test run>
+  **After:** <screenshot / output / passing test run>
 
 ## Merge Danger
 
@@ -157,7 +155,55 @@ Add the Linear section on top of that shape — the full structure:
 Closes <TICKET-ID>
 ```
 
-Read `references/pr-template.md` for how the sections combine, with an example and multiple-ticket handling. Read `references/linear-linking.md` for closing vs non-closing words, URL formats, and PR title conventions.
+Rules:
+
+- **Summary**: lead with the visual, not prose.
+- **Evidence**: screenshots when the change is visual and the environment supports them; otherwise test results or command output. Show the exact test that failed before and passes after.
+- **Merge Danger**: cheap to roll back is a two-way door; destructive or hard-to-reverse changes are one-way doors. Blast radius covers layout shift, consumer breakage, data migrations, mobile responsiveness.
+- **Linear section**: use the closing word `Closes` by default (moves the issue through the full status pipeline on merge). See `references/linear-linking.md` for non-closing alternatives, URL formats, and PR title conventions.
+- **No "Test plan" section**: this org's PR conventions don't include one for routine changes — the Evidence section carries the verification.
+- **Reference the ticket inline** in Summary text, e.g., "Addresses SR-2522 by refactoring the auth proxy layer."
+
+Example:
+
+````markdown
+## Summary
+
+```diff
+ proxy/
+-└── client.go            # single upstream connection
++├── pool.go              # connection pool, N idle conns
++└── client.go            # acquires from pool, retries idempotent verbs
+```
+
+Pooling reuses warm upstream connections instead of dialing per request (SR-2522).
+
+## Evidence
+
+- **Before:** `TestProxyP99` — p99 480ms, fails the 300ms budget
+  **After:** `TestProxyP99` — p99 210ms, passes
+
+## Merge Danger
+
+**Door:** two-way (revert restores the single-connection path)
+
+**Blast Radius:** every upstream call through the proxy
+
+## Linear
+
+Closes SR-2522
+````
+
+If the change spans multiple Linear tickets, use multiple closing words on separate lines:
+
+```markdown
+## Linear
+
+Closes SR-2522
+Closes SR-2518
+```
+
+Each ticket moves independently through the status pipeline.
 
 **Gate:** If the ticket ID from Step 5 is unresolved (user couldn't provide one) AND no Linear section can be written, confirm with the user that they want to proceed without a Linear link before continuing. Do not silently omit the section.
 
@@ -274,6 +320,5 @@ If any quality check was skipped or failed, the Next steps section must call thi
 
 ## Reference Files
 - `references/lint-test-commands.md` — Auto-detection table for lint/test commands (Go, Python, JS/TS, env-managed variants, linter-not-installed, pre-existing failures)
-- `references/pr-template.md` — PR description template with examples, multiple-ticket handling, and summary guidelines
 - `references/linear-linking.md` — Linear closing/non-closing words, URL formats, PR title conventions
 - `references/troubleshooting.md` — Merge conflicts, branch protection, CI failures, gh auth expiry, no remote, pre-commit hook failures
