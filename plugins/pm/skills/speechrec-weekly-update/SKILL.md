@@ -125,7 +125,7 @@ Here you will synthesize the information gathered in Step 2 into a concise statu
 ```md
 **Preparation for Weekly SpeechRec Sync Meeting - [DD Month]**
 
-<@UBCF2ADNE|Jakob> <@U086V4A6JB0|Dan Engel> <@UC93DK477|Henrik> <@U07HFSS28MR|Kevin> <@U1B9GHW8L|Lars> <@U04G8U5SVJL|Michael> <@U090GQJ004F|James Kane> <@U08EY8UDKS6|Nicklas Frahm>
+<@UBCF2ADNE|Jakob> <@U086V4A6JB0|Dan Engel> <@UC93DK477|Henrik> <@U1B9GHW8L|Lars> <@U04G8U5SVJL|Michael> <@U090GQJ004F|James Kane> <@U08EY8UDKS6|Nicklas Frahm>
 
 ——————————————————————————
 
