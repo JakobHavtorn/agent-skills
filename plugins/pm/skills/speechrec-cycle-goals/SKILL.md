@@ -33,7 +33,7 @@ Cycle goals for the next cycle are really a synthesis of three things that don't
 | Linear team | Speech Recognition (ID `70db986a-d0a7-40fe-8894-132948e77ebe`) | Hardcoded — this skill is SR-only |
 | Linear issue limit | 250 | Covers a full cycle's worth of issues |
 | Goals documents | Outgoing + upcoming + 1-2 older | Older documents double as style reference |
-| Cycle selection | Current cycle = outgoing; next after it = upcoming | Override if user names the cycle explicitly |
+| Cycle selection | Upcoming = the next cycle to start; outgoing = the most recent cycle that started before it | Override if user names the cycle explicitly |
 | Output | Draft in conversation, written into the upcoming cycle's `Goals (YY.NN)` document | Asks before replacing content the session did not write or the user edited |
 
 ## Step 1 — Detection flow
