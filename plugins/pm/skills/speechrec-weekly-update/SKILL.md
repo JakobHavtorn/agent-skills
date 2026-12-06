@@ -81,7 +81,7 @@ python3 <skill-dir>/scripts/summarize_linear_issues.py <FILE_PATH>
 
 Resolve `<skill-dir>` from this skill's installed location (the directory containing this `SKILL.md`).
 
-It groups issues into Recently Completed (last 7 days; override with `--days N`), In Progress, and In Review, with one line per issue (`updatedAt | status | SR-id | title | [project]`).
+It groups issues into Recently Completed (last 7 days; override with `--days N`), In Progress, and In Review, with one line per issue (`updatedAt | status | SR-id | title | [project] | url`).
 
 Note any items representing meaningful progress, blockers, or newly completed work for the status update.
 
