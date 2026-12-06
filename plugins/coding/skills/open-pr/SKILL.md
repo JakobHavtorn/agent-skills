@@ -45,7 +45,7 @@ command -v gh 2>/dev/null && gh --version 2>&1 | head -1 || echo "GH_NOT_INSTALL
 ```
 
 ```bash
-gh auth status 2>&1 | head -3 || echo "GH_NOT_AUTHENTICATED"
+gh auth status >/dev/null 2>&1 || echo "GH_NOT_AUTHENTICATED"
 ```
 
 ```bash
@@ -53,20 +53,21 @@ git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "NOT_A_GIT_REPO"
 ```
 
 ```bash
-gh pr view --json number,url,state 2>/dev/null && echo "GH_PR_AVAILABLE" || echo "GH_PR_UNAVAILABLE"
+gh pr list --limit 1 >/dev/null 2>&1 && echo "GH_PR_AVAILABLE" || echo "GH_PR_UNAVAILABLE"
 ```
 
 ```bash
-git symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's@^refs/remotes/origin/@@' || echo "DEFAULT_BRANCH_UNKNOWN"
+DEFAULT_BRANCH=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null); [ -n "$DEFAULT_BRANCH" ] && echo "${DEFAULT_BRANCH#origin/}" || echo "DEFAULT_BRANCH_UNKNOWN"
 ```
 
 **Decision tree:**
 
 1. If `NOT_A_GIT_REPO` → **stop here**. Tell the user to run this skill from within a git repository.
-2. If `GH_NOT_INSTALLED` → ask the user to install `gh` (`brew install gh` on macOS). Proceed with Steps 2-4 (lint, test, commit, push) only — no PR creation. Tell the user to create the PR manually via the GitHub URL printed after push.
-3. If `GH_NOT_AUTHENTICATED` → guide the user through `gh auth login`, then re-run detection.
-4. If `gh` available and authenticated but `GH_PR_UNAVAILABLE` → **Method B** (`gh api` REST fallback) for PR creation/update in Step 7.
-5. If `gh` available, authenticated, and `GH_PR_AVAILABLE` → **Method A** (`gh pr` commands, preferred) for PR creation/update in Step 7. Auto-resolves owner/repo, handles fork detection.
+2. If the current branch is the detected default branch, or `git rev-parse --abbrev-ref HEAD` prints `HEAD` (detached) → **stop here**. Tell the user to create a feature branch and re-run the skill from it. Never commit or push to the default branch.
+3. If `GH_NOT_INSTALLED` → ask the user to install `gh` (`brew install gh` on macOS). Proceed with Steps 2-4 (lint, test, commit, push) only — no PR creation. Tell the user to create the PR manually via the GitHub URL printed after push.
+4. If `GH_NOT_AUTHENTICATED` → guide the user through `gh auth login`, then re-run detection.
+5. If `gh` available and authenticated but `GH_PR_UNAVAILABLE` → **Method B** (`gh api` REST fallback) for PR creation/update in Step 7.
+6. If `gh` available, authenticated, and `GH_PR_AVAILABLE` → **Method A** (`gh pr` commands, preferred) for PR creation/update in Step 7. Auto-resolves owner/repo, handles fork detection.
 
 Use the detected base branch (from `git symbolic-ref`) in Step 7's `--base` flag. If `DEFAULT_BRANCH_UNKNOWN`, fall back to `main`.
 

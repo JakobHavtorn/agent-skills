@@ -12,9 +12,9 @@ If `git push` is rejected because the remote branch has commits you don't have:
    git rebase origin/$(git rev-parse --abbrev-ref HEAD)
    ```
 2. Resolve conflicts in each file, then `git add <resolved files>` and `git rebase --continue`.
-3. Push again with `git push --force-with-lease` (rebase rewrote commit hashes; `--force-with-lease` aborts if someone else pushed since your last fetch).
+3. Push again with a normal `git push` — after rebasing commits that were never pushed, the push fast-forwards and needs no force.
 
-Do NOT use `git push --force` or `git push -f` unless the user explicitly asks. If the rebase gets stuck, surface the conflict files to the user and let them resolve manually.
+If the push is still rejected as non-fast-forward — the rebase rewrote commits that were already pushed — stop and ask the user. Never use `--force`, `--force-with-lease`, or `--force-if-includes` without the user's explicit authorization for that exact rewrite; if the user authorizes it, prefer `--force-with-lease` (it aborts if someone else pushed since your last fetch). If the rebase gets stuck, surface the conflict files to the user and let them resolve manually.
 
 ## Branch Protection Rules
 

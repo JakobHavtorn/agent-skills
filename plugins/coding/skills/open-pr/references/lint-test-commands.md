@@ -40,6 +40,14 @@ If the detected linter is not installed (e.g., `golangci-lint: command not found
 
 If tests fail but the failures are unrelated to the current change:
 
-1. Run `git stash && <test command> && git stash pop` to confirm the failure exists on the base branch.
+1. Confirm the failure exists on the base branch by running the test command in a throwaway worktree of it:
+   ```bash
+   BASE_WT=$(mktemp -d)/base-check
+   git worktree add "$BASE_WT" <base branch>
+   # run the test command inside "$BASE_WT"
+   git worktree remove "$BASE_WT"
+   ```
 2. If the failure is pre-existing, surface it to the user before proceeding.
 3. Do not open a PR on top of a broken main — ask the user whether to proceed anyway.
+
+Do not use `git stash` for this comparison: it leaves the feature branch's commits in place, so it cannot show the base state, and a failing test strands the stash.
