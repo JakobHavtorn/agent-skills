@@ -2,8 +2,8 @@
 """Summarize a harness-spilled Linear `list_issues` JSON dump.
 
 Groups issues into Recently Completed (last N days), In Progress, and In Review,
-printing one line per issue. Tolerates the variable shapes that the Linear MCP
-returns (e.g. `project`/`status` may be a string, a dict, or null).
+printing one line per issue with its Linear URL. Tolerates the variable shapes
+that the Linear MCP returns (e.g. `project`/`status` may be a string, a dict, or null).
 
 Usage: summarize_linear_issues.py <json-file> [--days N]
 """
@@ -49,11 +49,12 @@ def main():
 
     def fmt(i):
         ident = i.get("id", "") or ""
-        title = (i.get("title", "") or "")[:88]
+        title = (i.get("title", "") or "")[:60]
         updated = (i.get("updatedAt", "") or "")[:10]
         status = field_name(i.get("status"))
         project = field_name(i.get("project"))
-        return f"{updated} {status[:14]:14} {ident:10} {title}  [{project[:38]}]"
+        url = i.get("url", "") or ""
+        return f"{updated} {status[:14]:14} {ident:10} {title}  [{project[:38]}]  {url}"
 
     def section(title, predicate):
         rows = [fmt(i) for i in issues if predicate(i)]
