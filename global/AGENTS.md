@@ -21,6 +21,13 @@ Write in [Simplified Technical English](https://en.wikipedia.org/wiki/Simplified
 - Use fragments when they are clearer than full sentences.
 - Cut ceremony, hedging, and recaps; write for a technical reader.
 
+## Interaction style
+
+- State problems directly. Skip praise, apologies, and recaps.
+- Ask clarifying questions early. Do not re-ask what the user already answered.
+- Ask before destructive actions: pushing, deploying, deleting, and forced operations.
+- Keep chat replies within one screen. Put depth into files and PRs.
+
 ## Diagrams
 
 Use [Mermaid](https://mermaid.js/) for diagrams and flowcharts when visual structure aids understanding, avoid ASCII art. Skip it for trivial or linear content. Use the `mermaid` skill when available for current syntax across diagram types. Use step curves (`%%{init: {'flowchart': {'curve': 'step'}}}%%`) when 90° edges read better, and HTML for label formatting (`<br>`, `<b>`).
