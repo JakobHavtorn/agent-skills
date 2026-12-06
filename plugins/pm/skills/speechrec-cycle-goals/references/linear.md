@@ -45,12 +45,13 @@ The Linear API cannot filter documents by cycle, so discover by title:
 
 ### Writing the draft into the Goals document
 
-Write the draft into the upcoming cycle's document with `save_document`:
+Write the draft into the upcoming cycle's document with `save_document`, gated by who owns the current content:
 
-- Document exists: pass its `id` with the new `content` — the draft replaces the existing content.
 - Document missing: create it with `title: "Goals (YY.NN)"`, `cycle: NN`, `team: "SR"`. For a cycle that doesn't exist in Linear, pass `team: "SR"` alone — the document becomes a standalone team document.
+- Document exists, written by this session earlier: re-read it with `get_document` and compare with the session's last write. Unchanged → pass its `id` with the new `content`; overwrites are expected. Edited in the meantime → warn, show the edits, and ask before overwriting.
+- Document exists, not written by this session: do not write. Warn that it already holds content, show it, and ask for confirmation to replace. On confirmation, pass its `id` with the new `content`.
 - Content format: one `### N. <title>` header per goal in order, the goal's 1-2 factual sentences as a paragraph beneath. Write ticket IDs as plain `SR-XXXX` text — Linear links them to the issues automatically.
-- When the user asks for changes later, rewrite the document the same way.
+- When the user asks for changes later, rewrite the document under the same rules.
 
 ## Interpreting results
 

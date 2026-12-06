@@ -9,7 +9,8 @@ description: >-
   preparing for cycle/sprint planning, asks "what should our goals be for
   [cycle name]", or references drafting cycle goals biweekly / every two
   weeks / for the next cycle. Draft the goals for the user to review and
-  write them into the upcoming cycle's "Goals (YY.NN)" Linear document;
+  write them into the upcoming cycle's "Goals (YY.NN)" Linear document —
+  asking first when it already holds content the session did not write;
   update the document when the user asks for changes.
 allowed-tools: Bash(date:*) Read
 ---
@@ -18,7 +19,7 @@ allowed-tools: Bash(date:*) Read
 
 A numbered list of cycle goals for the upcoming SR cycle, written in the same lean, factual style the team already uses in its `Goals (YY.NN)` Linear documents: a bold title line per goal, followed by at most one or two sentences of concrete status (ticket IDs, what shipped vs. what's pending, target dates) — no commentary, no hedging, no "this might be worth considering" framing. If there's nothing concrete to report yet for a goal, leave it as a title with no body rather than inventing filler.
 
-Return the drafted list in the conversation for the user to review, then write it into the upcoming cycle's `Goals (YY.NN)` document. The user edits the draft in Linear (they often will, e.g. cutting explanatory commentary down to bare facts) or asks for changes — update the document when they do.
+Return the drafted list in the conversation for the user to review, then write it into the upcoming cycle's `Goals (YY.NN)` document. Creating the document, and overwriting a draft this session wrote earlier, need no asking. Replacing content this session did not write, or that the user edited in the meantime, needs the user's confirmation first. The user edits the draft in Linear (they often will, e.g. cutting explanatory commentary down to bare facts) or asks for changes — update the document when they do, under the same rules.
 
 ## Why this workflow
 
@@ -33,7 +34,7 @@ Cycle goals for the next cycle are really a synthesis of three things that don't
 | Linear issue limit | 250 | Covers a full cycle's worth of issues |
 | Goals documents | Outgoing + upcoming + 1-2 older | Older documents double as style reference |
 | Cycle selection | Current cycle = outgoing; next after it = upcoming | Override if user names the cycle explicitly |
-| Output | Draft in conversation, written into the upcoming cycle's `Goals (YY.NN)` document | Replaces existing document content; update on request |
+| Output | Draft in conversation, written into the upcoming cycle's `Goals (YY.NN)` document | Asks before replacing content the session did not write or the user edited |
 
 ## Step 1 — Detection flow
 
@@ -89,7 +90,7 @@ Carry forward goals from the outgoing cycle whose underlying Linear tickets aren
 
 Cross-reference the outgoing cycle's Goals document (what the team intended) against the Linear ticket states (what actually happened). Where they diverge — something planned but never started, or something shipped that wasn't originally a stated goal — surface it.
 
-## Step 4 — Return the draft
+## Step 4 — Write the draft and return
 
 ### Output — success
 
@@ -104,9 +105,10 @@ Cross-reference the outgoing cycle's Goals document (what the team intended) aga
    - Linear goals: <N> Goals documents fetched; outgoing cycle's goals reviewed; <N> older documents used as style reference
    - Linear tickets: <N> issues in outgoing cycle, grouped into <N> project themes; <N> issues already scoped to upcoming cycle
    - Slack: 4 channels read over 14 days; <summary of key signals found>
-5. **Written to**: <link to the upcoming cycle's Goals (YY.NN) document> — created, or updated (replaced existing content)
+5. **Written to**: <link to the upcoming cycle's Goals (YY.NN) document> — created, updated, or not written (awaiting confirmation to replace; say why)
 6. **Next steps**:
    - Review the draft in the document
+   - If the write awaits confirmation, confirm or reject the replace
    - Tell me what to change and I'll update the document
 ```
 
@@ -120,7 +122,13 @@ Cross-reference the outgoing cycle's Goals document (what the team intended) aga
 5. **Next steps**: <action to resolve — e.g. "Check that the Linear MCP integration is connected and the workspace is accessible">
 ```
 
-After a successful draft, write it into the upcoming cycle's `Goals (YY.NN)` document with `save_document` — its existing `id` if one exists, otherwise `title: "Goals (YY.NN)"` with `cycle: NN` and `team: "SR"`. The content is flat markdown matching the team's Goals documents: one `### N. <title>` header per goal in order, with the goal's 1-2 factual sentences as a paragraph beneath. If the document already held content, the draft replaces it — say so in the output. When the user asks for changes, rewrite the document the same way. If the run failed, write nothing. See `references/linear.md` for the convention and write-back details.
+After a successful draft, write it into the upcoming cycle's `Goals (YY.NN)` document with `save_document`. Who owns the document's current content gates the write:
+
+- **Missing document** — create it: `title: "Goals (YY.NN)"`, `cycle: NN`, `team: "SR"`.
+- **Written by this session earlier** — re-read it with `get_document` and compare with the session's last write. Unchanged → overwrite with the new draft; overwrites are expected. Changed since (the user edited in the meantime) → show the edits, warn, and ask before overwriting.
+- **Not written by this session** — any document the session did not itself write earlier in this conversation. Never overwrite without asking: warn that it already holds content, show it, and write only after the user confirms.
+
+The content is flat markdown matching the team's Goals documents: one `### N. <title>` header per goal in order, with the goal's 1-2 factual sentences as a paragraph beneath. When the user asks for changes, rewrite under the same rules. If the run failed, write nothing. See `references/linear.md` for the convention and write-back details.
 
 ## Reference Files
 
