@@ -22,8 +22,6 @@ Where the SR team's cycle goals and standup notes live, and how to find them. Th
 
 ### Locating a cycle's standup document
 
-The Linear API cannot filter documents by cycle, so discover by title:
-
 1. `list_cycles` with `teamId: "SR"` (omit `type` for the full list) → the target cycle's `number` (N) and `startsAt`. The document title is `Stand-ups (YY.NN)`: `YY` is the two-digit year of that cycle's `startsAt`, `NN` is N (e.g. cycle 42 starting 2026-11-22 → `Stand-ups (26.42)`). Derive each target cycle's year from its own `startsAt` — cycles around New Year do not share a year.
 2. `list_documents` with `query: "Stand-ups"`, `fields: ["id", "title", "url"]` → pick the result whose title is exactly `Stand-ups (YY.NN)`.
 3. Fallback when no exact title match exists: `list_documents` with `query: "Stand-ups"`, `orderBy: "updatedAt"`, then `get_document` the newest candidates and keep the document whose `<linear-date` headers fall inside the cycle's date range.
