@@ -43,13 +43,14 @@ The Linear API cannot filter documents by cycle, so discover by title:
 2. `list_documents` with `query: "Goals ("`, `fields: ["id", "title", "url"]` → pick the result whose title is exactly `Goals (YY.NN)`.
 3. `get_document` to read its content.
 
-### Writing goals back (only when user asks)
+### Writing the draft into the Goals document
 
-If the user explicitly asks to write the draft into Linear, use `save_document`:
+Write the draft into the upcoming cycle's document with `save_document`:
 
-- Document exists: pass its `id` with the new `content`.
+- Document exists: pass its `id` with the new `content` — the draft replaces the existing content.
 - Document missing: create it with `title: "Goals (YY.NN)"`, `cycle: NN`, `team: "SR"`. For a cycle that doesn't exist in Linear, pass `team: "SR"` alone — the document becomes a standalone team document.
 - Content format: one `### N. <title>` header per goal in order, the goal's 1-2 factual sentences as a paragraph beneath. Write ticket IDs as plain `SR-XXXX` text — Linear links them to the issues automatically.
+- When the user asks for changes later, rewrite the document the same way.
 
 ## Interpreting results
 
