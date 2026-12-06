@@ -25,14 +25,14 @@ date -v-14d +%s              # macOS
 
 These channels can exceed the single-response token budget. When that happens, the result is saved to a file instead of returning inline. Don't try to read that file directly with the Read tool — lines are too long.
 
-Use `scripts/slice_file.py` to chunk the file into ~80,000-character spans:
+Use this skill's `scripts/slice_file.py` to chunk the file into ~80,000-character spans. Resolve `<skill-dir>` from this skill's installed location (the directory containing its `SKILL.md`):
 
 ```bash
-N=$(python3 scripts/slice_file.py <file> --count)    # get number of spans
-python3 scripts/slice_file.py <file> --index $i       # print span i (1-based)
+N=$(python3 <skill-dir>/scripts/slice_file.py <file> --count)    # get number of spans
+python3 <skill-dir>/scripts/slice_file.py <file> --index $i      # print span i (1-based)
 ```
 
-Launch N subagents in parallel, one per span. Each subagent calls `slice_file.py --index $i`, reads only its span, and reports back a factual summary scoped to the last two weeks.
+Launch N subagents in parallel, one per span. Each subagent calls `<skill-dir>/scripts/slice_file.py --index $i`, reads only its span, and reports back a factual summary scoped to the last two weeks.
 
 ## What to extract from each channel
 
