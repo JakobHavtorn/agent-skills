@@ -5,21 +5,19 @@ Scans every plugins/<plugin>/skills/<skill>/SKILL.md under a repository
 root and builds an inventory of skills (frontmatter `name:`, falling
 back to the directory name; `vendored-from:` upstream, else native).
 
-Declared metadata is the source of truth for rendering:
+Declared metadata is the source of truth for rendering: every skill's
+dependencies — native and vendored alike — are declared in its plugin's
+`plugin.json` `dependencies` map (skill name -> list of targets).
+Vendored skills stay byte-identical to upstream, and the Agent Skills
+spec's frontmatter validator rejects non-standard keys, so the manifest
+is the one home for this metadata. The render path reads only
+manifests — never prose.
 
-- native skills declare dependencies in frontmatter `dependencies:`
-  (inline list);
-- vendored skills stay byte-identical to upstream and cannot carry the
-  key, so their dependencies are declared in the plugin's `plugin.json`
-  `dependencies` map instead.
-
-The render path reads only frontmatter and manifests — never prose.
 Prose extraction survives solely inside `--check`, the drift validator:
 it scans SKILL.md text (frontmatter included — some routing phrases live
 in the folded `description:`) and fails when prose references a relation
-the declared metadata does not cover, or when the metadata breaks policy:
-a vendored skill declaring `dependencies` in frontmatter, a native skill
-declared in a manifest, a manifest key naming no skill, or a declared
+the declared metadata does not cover, or when the metadata is
+malformed: a manifest key naming no skill in its plugin, or a declared
 target that is neither an inventory name nor skill-shaped. Declared
 entries with no prose backing are intent declarations — allowed,
 reported as info. Unknown declared targets become external nodes
@@ -96,17 +94,7 @@ class Skill:
     plugin: str
     upstream: str  # repository (from vendored-from:) or "native"
     path: Path
-    declared_fm: list[str] = field(default_factory=list)  # frontmatter dependencies
-    declared_manifest: list[str] = field(default_factory=list)  # plugin.json dependencies
-
-    @property
-    def declared(self) -> list[str]:
-        """All declared dependency targets, frontmatter and manifest combined."""
-        combined: list[str] = []
-        for target in self.declared_fm + self.declared_manifest:
-            if target not in combined:
-                combined.append(target)
-        return combined
+    declared: list[str] = field(default_factory=list)  # plugin.json dependencies
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -125,15 +113,6 @@ def parse_frontmatter(text: str) -> dict[str, str]:
         if m and m.group(1) not in fm:
             fm[m.group(1)] = m.group(2).strip().strip("\"'")
     return fm
-
-
-def parse_dependencies(fm: dict[str, str]) -> list[str]:
-    """Frontmatter dependencies entries as a list (inline list or single name)."""
-    raw = fm.get("dependencies", "").strip()
-    if not raw:
-        return []
-    entries = [e.strip().strip("\"'") for e in raw.strip("[]").split(",")]
-    return [e for e in entries if e]
 
 
 def repo_from_url(url: str) -> str:
@@ -182,8 +161,7 @@ def load_inventory(root: Path, manifests: dict[str, dict[str, list[str]]] | None
                 plugin=plugin,
                 upstream=upstream,
                 path=path,
-                declared_fm=parse_dependencies(fm),
-                declared_manifest=list(manifests.get(plugin, {}).get(name, [])),
+                declared=list(manifests.get(plugin, {}).get(name, [])),
             )
         )
     names = [s.name for s in skills]
@@ -253,9 +231,9 @@ def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dic
 def extract_edges(skills: list[Skill]) -> tuple[set[tuple[str, str]], set[str]]:
     """Return declared ({(source, target)}, external target names).
 
-    Frontmatter and manifest declarations only — prose is never read.
-    Unknown declared targets become external nodes; non-skill-shaped
-    unknown targets are skipped (check() reports them).
+    Manifest declarations only — prose is never read. Unknown declared
+    targets become external nodes; non-skill-shaped unknown targets are
+    skipped (check() reports them).
     """
     known = {s.name for s in skills}
     edges: set[tuple[str, str]] = set()
@@ -275,14 +253,13 @@ def extract_edges(skills: list[Skill]) -> tuple[set[tuple[str, str]], set[str]]:
 def check(
     skills: list[Skill], texts: dict[str, str], manifests: dict[str, dict[str, list[str]]]
 ) -> tuple[list[str], list[str]]:
-    """Validate declared metadata against prose.
+    """Validate declared manifest metadata against prose.
 
     Returns (problems, infos). Problems: a prose-referenced relation that
     no declared metadata covers; a declared target that is neither an
-    inventory name nor skill-shaped; a vendored skill declaring `dependencies`
-    in frontmatter; a native skill declared in a manifest; a manifest key
-    naming no skill in its plugin. Infos: declared entries with no prose
-    backing — intent declarations, allowed.
+    inventory name nor skill-shaped; a manifest key naming no skill in
+    its plugin. Infos: declared entries with no prose backing — intent
+    declarations, allowed.
     """
     prose, _externals = extract_prose_edges(skills, texts)
     known = {s.name for s in skills}
@@ -291,22 +268,15 @@ def check(
     for skill in skills:
         prose_targets = {target for (source, target) in prose if source == skill.name}
         declared = set(skill.declared)
-        declared_in = "plugin.json dependencies" if skill.upstream != "native" else "frontmatter dependencies"
         for target in sorted(prose_targets - declared):
-            problems.append(f"{skill.name}: prose references '{target}' but {declared_in} does not declare it")
+            problems.append(
+                f"{skill.name}: prose references '{target}' but plugin.json dependencies does not declare it"
+            )
         for target in sorted(declared - prose_targets):
             if target not in known and not re.fullmatch(KEBAB, target):
                 problems.append(f"{skill.name}: declares '{target}', which is not skill-shaped")
             else:
                 infos.append(f"{skill.name}: declares '{target}' with no prose backing (intent)")
-        if skill.upstream != "native" and skill.declared_fm:
-            problems.append(
-                f"{skill.name}: vendored skill declares dependencies in frontmatter; use plugin.json instead"
-            )
-        if skill.upstream == "native" and skill.declared_manifest:
-            problems.append(
-                f"{skill.name}: native skill declared in plugin.json dependencies; declare in frontmatter instead"
-            )
     for plugin, deps in sorted(manifests.items()):
         plugin_skills = {s.name for s in skills if s.plugin == plugin}
         for skill_name in sorted(deps):

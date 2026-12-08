@@ -9,7 +9,6 @@ description: >-
   skill. Delivered in the terminal and as a Slack DM to the user. This skill
   should be used when the user asks to prioritize tasks, wants to know what
   to work on, or needs a task list.
-dependencies: [linear-ticket]
 allowed-tools: Bash(python:*) Bash(python3:*) Read
 ---
 

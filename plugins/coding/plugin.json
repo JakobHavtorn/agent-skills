@@ -1,6 +1,10 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "coding",
+  "dependencies": {
+    "find-skills": ["skill-creator"],
+    "incident-trace": ["synapse"]
+  },
   "sources": [
     {
       "repo": "Jeffallan/claude-skills",

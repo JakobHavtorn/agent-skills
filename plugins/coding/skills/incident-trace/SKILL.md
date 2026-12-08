@@ -13,7 +13,6 @@ description: >-
   which service is responsible for a failure, whether a component ever
   received or processed something, or for a session timeline with evidence,
   reproduction queries, and remaining unknowns.
-dependencies: [synapse]
 ---
 
 # Incident tracing from Loki logs
