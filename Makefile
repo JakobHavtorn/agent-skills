@@ -12,8 +12,9 @@ install:  ## Install pre-commit hooks for local development.
 	pre-commit install
 
 .PHONY: test
-test:  ## Run the skillctl unit tests.
+test:  ## Run the unit tests (skillctl + skill-graph).
 	python3 tests/test_skillctl.py
+	python3 tests/test_skill_graph.py
 
 .PHONY: pre-commit
 pre-commit:  ## Run the pre-commit hooks on all files.
