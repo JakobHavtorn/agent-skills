@@ -65,6 +65,8 @@ Usage:
   skill-graph --root /path/to/repo     # scan another checkout
   skill-graph --out graph.mmd          # write to a file instead of stdout
   skill-graph --check                  # validate declared metadata against prose
+  skill-graph --markdown               # wrap the diagram in a markdown document
+  skill-graph --markdown --out docs/skill-graph.md  # regenerate the committed diagram
 """
 
 from __future__ import annotations
@@ -325,6 +327,24 @@ def build_diagram(root: Path) -> str:
     return render(skills, edges, externals)
 
 
+def build_markdown(root: Path) -> str:
+    """The committed diagram document: heading, pointer, fenced diagram.
+
+    Byte-deterministic; tests/test_skill_graph.py fails when the committed
+    docs/skill-graph.md drifts from this output.
+    """
+    return (
+        "# Skill dependency graph\n"
+        "\n"
+        "Every skill's dependencies, rendered from each plugin's `plugin.json`\n"
+        "`dependencies` map by [`bin/skill-graph`](../bin/skill-graph).\n"
+        "\n"
+        "Regenerate with `bin/skill-graph --markdown --out docs/skill-graph.md`.\n"
+        "\n"
+        "```mermaid\n" + build_diagram(root) + "```\n"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         prog="skill-graph",
@@ -336,6 +356,11 @@ def main() -> None:
         "--check",
         action="store_true",
         help="Validate declared metadata against prose instead of rendering",
+    )
+    parser.add_argument(
+        "--markdown",
+        action="store_true",
+        help="Wrap the diagram in a markdown document (the committed docs/skill-graph.md shape)",
     )
     args = parser.parse_args()
 
@@ -353,12 +378,14 @@ def main() -> None:
             if problems:
                 sys.exit(1)
             return
-        diagram = build_diagram(root)
+        diagram = build_markdown(root) if args.markdown else build_diagram(root)
     except SkillGraphError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)
     if args.out:
-        Path(args.out).write_text(diagram, encoding="utf-8")
+        out_path = Path(args.out)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(diagram, encoding="utf-8")
     else:
         sys.stdout.write(diagram)
 
