@@ -25,7 +25,8 @@ Write in [Simplified Technical English](https://en.wikipedia.org/wiki/Simplified
 
 - State problems directly. Skip praise, apologies, and recaps.
 - Ask clarifying questions early. Do not re-ask what the user already answered.
-- Ask before destructive actions: pushing, deploying, deleting, and forced operations.
+- Ask before destructive actions: deploying, deleting, and forced operations.
+- Push when the task includes shipping the work; otherwise ask first.
 - Keep chat replies within one screen. Put depth into files and PRs.
 
 ## Diagrams
