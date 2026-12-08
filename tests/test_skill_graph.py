@@ -215,8 +215,6 @@ GOLDEN_EDGES = {
     ("prometheus-label-strategy", "prometheus-cardinality-troubleshooter"),
     ("tdd", "code-review"),
     ("tdd", "codebase-design"),
-    ("to-spec", "to-tickets"),
-    ("to-tickets", "linear-ticket"),
 }
 GOLDEN_EXTERNALS = {"adaptive-metrics", "dpm-finder"}
 

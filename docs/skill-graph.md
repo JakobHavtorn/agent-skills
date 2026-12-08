@@ -99,8 +99,6 @@ end
   prometheus-label-strategy --> prometheus-cardinality-troubleshooter
   tdd --> code-review
   tdd --> codebase-design
-  to-spec --> to-tickets
-  to-tickets --> linear-ticket
 
 classDef external stroke-dasharray: 4 4, fill:#f9f9f9
 class adaptive-metrics,dpm-finder external

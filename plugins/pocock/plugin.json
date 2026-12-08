@@ -6,9 +6,7 @@
     "grill-with-docs": ["grilling", "domain-modeling"],
     "implement": ["code-review", "tdd"],
     "improve-codebase-architecture": ["codebase-design", "domain-modeling", "grilling"],
-    "tdd": ["codebase-design", "code-review"],
-    "to-spec": ["to-tickets"],
-    "to-tickets": ["linear-ticket"]
+    "tdd": ["codebase-design", "code-review"]
   },
   "sources": [
     {
