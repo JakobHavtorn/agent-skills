@@ -76,6 +76,10 @@ bin/skill-graph --check                # fail when prose relations are missing f
 ```
 
 
+## Skill dependencies
+
+Skill-to-skill dependencies are declared in each plugin's `plugin.json` under `dependencies` — a map of skill name to the skills it invokes, routes to, or defers to. `bin/skill-graph` renders them as a Mermaid diagram; `bin/skill-graph --check` fails when a skill's prose references a relation its plugin's manifest does not declare.
+
 ## Context file
 
 `skillctl link` also symlinks `global/AGENTS.md` into each harness's top-level config directory as `AGENTS.md`. This file contains high-level agent working rules (worktree policy, verification) that apply across all projects. It is linked at user scope only and lives alongside per-harness files like `~/.claude/CLAUDE.md` without replacing them.

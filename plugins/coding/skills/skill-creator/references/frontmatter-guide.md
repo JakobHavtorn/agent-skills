@@ -66,18 +66,6 @@ Restrict to specific operating systems. Omit to load on all platforms (default).
 platforms: [macos, linux]   # Valid values: macos, linux, windows
 ```
 
-### `dependencies`
-Skills this skill invokes, routes to, or defers to. `bin/skill-graph` renders the relation diagram from declared metadata only, and `skill-graph --check` fails when prose references a skill missing from the declared metadata.
-
-- **Type:** inline list of skill names
-- **Scope:** native skills only. Vendored skills stay byte-identical to upstream and cannot carry the key; declare their dependencies in the plugin's `plugin.json` `dependencies` map instead
-- **Semantics:** the list declares edge existence. Entries with no prose backing are intent declarations — allowed, reported as info by `--check`
-- **Distinct from** `metadata.related_skills`, which is an unvalidated discovery hint
-
-```yaml
-dependencies: [linear-ticket]
-```
-
 ### `required_environment_variables`
 Declare API keys or tokens the skill needs. Store secrets as environment variables or in your platform's credential system.
 
@@ -157,7 +145,6 @@ description: >
 version: 1.0.0
 author: your-name
 license: MIT
-dependencies: [release-notes]
 metadata:
   tags: [DevOps, Deployment, CI/CD]
   related_skills: [open-pr, release-notes]
