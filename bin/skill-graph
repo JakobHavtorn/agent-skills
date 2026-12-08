@@ -1,0 +1,246 @@
+#!/usr/bin/env python3
+"""skill-graph — print a Mermaid diagram of skill-to-skill relations.
+
+Scans every plugins/<plugin>/skills/<skill>/SKILL.md under a repository root,
+builds an inventory of skills (frontmatter `name:`, falling back to the
+directory name; `vendored-from:` upstream, else native), then extracts
+directed skill-to-skill relations from the full file text, frontmatter
+included — some routing phrases live in the folded `description:`.
+
+Edge tiers, strongest first (multiple hits between the same pair collapse
+to one edge keeping the strongest tier):
+
+  invoke     a double-quoted skill name whose opening quote sits within ~30
+             chars after the phrase "Skill tool" — covers `Call the Skill
+             tool with "tdd"` and `Call the Skill tool twice, for
+             "grilling" and "domain-modeling"`
+  reference  `the NAME skill` — backticks optional
+  route      `route(s) (the user )?to NAME` — backticks optional
+  mention    `(use|see|call|invoke|consult) (the )?NAME` — unquoted allowed
+  mention    `the <word> `NAME`` — a backticked inventory name in an
+             article-noun phrase, e.g. `the argument `to-tickets` takes`
+
+External targets: the strong tiers (invoke, reference, route) also match
+skill-shaped kebab tokens (lowercase, at least one hyphen) that are not in
+the inventory; those become dashed external nodes with dotted edges (today:
+adaptive-metrics, dpm-finder). The mention tiers only link inventory names,
+so a bare `use ripgrep` cannot invent an external skill.
+
+All patterns are case-sensitive. Capitalized product names in prose (Loki,
+PromQL, Pyroscope) never match the lowercase skill names. The name
+alternation is longest-first, so `prometheus` cannot shadow
+`prometheus-label-strategy`, and every pattern ends at a word boundary, so
+`pr` cannot match inside `properties` or `open-pr` (a kebab tail such as
+`pr-body` would still match; the golden test in tests/test_skill_graph.py
+pins the current edge set).
+
+v1 scope and known fuzzy spots:
+- SKILL.md files only; references/*.md are not scanned.
+- A bare backticked skill name is usually a label, a type, or a handoff-
+  table row (`type `loki``, `→ `promql``), not a reference; v1 requires
+  the article-noun anchor for that tier.
+- Product-named skills (loki, prometheus, pyroscope, tempo, mimir, alloy,
+  promql) can be mentioned as products in prose; today's repo yields only
+  true edges, but new skills could add false "mention" edges — mentions are
+  the weakest tier by design.
+
+Usage:
+  skill-graph                          # scan the current directory
+  skill-graph --root /path/to/repo     # scan another checkout
+  skill-graph --out graph.mmd          # write to a file instead of stdout
+"""
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+INVOKE_WINDOW = 30  # chars after the phrase "Skill tool" that may hold quoted names
+KEBAB = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+"  # skill-shaped token: hyphen required
+TIER_RANK = {"invoke": 0, "reference": 1, "route": 2, "mention": 3}
+SOLID_TIERS = ("invoke", "reference", "route")
+
+
+class SkillGraphError(Exception):
+    """Error in skill-graph that should print to stderr and exit(1)."""
+
+
+@dataclass
+class Skill:
+    """One inventory entry: a SKILL.md file and its identity."""
+
+    name: str
+    plugin: str
+    upstream: str  # repository (from vendored-from:) or "native"
+    path: Path
+
+
+def parse_frontmatter(text: str) -> dict[str, str]:
+    """Return the frontmatter keys and values as strings.
+
+    Keys may be indented (nested under `metadata:`), so `vendored-from:`
+    is collected alongside top-level `name:`. First occurrence wins.
+    """
+    if not text.startswith("---"):
+        return {}
+    end = text.find("\n---", 3)
+    block = text[3 : end if end != -1 else len(text)]
+    fm: dict[str, str] = {}
+    for line in block.splitlines():
+        m = re.match(r"^\s*([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if m and m.group(1) not in fm:
+            fm[m.group(1)] = m.group(2).strip().strip("\"'")
+    return fm
+
+
+def repo_from_url(url: str) -> str:
+    """Reduce a vendored-from URL to its repository path (github.com/owner/repo)."""
+    repo = re.sub(r"^[A-Za-z][A-Za-z0-9+.-]*://", "", url)
+    for marker in ("/tree/", "/blob/", "/commit/", "/raw/"):
+        repo = repo.split(marker, 1)[0]
+    return repo.rstrip("/")
+
+
+def load_inventory(root: Path) -> list[Skill]:
+    """Inventory every plugins/<plugin>/skills/<skill>/SKILL.md under root."""
+    files = sorted(root.glob("plugins/*/skills/*/SKILL.md"))
+    if not files:
+        raise SkillGraphError(f"no plugins/*/skills/*/SKILL.md found under {root}")
+    skills: list[Skill] = []
+    for path in files:
+        fm = parse_frontmatter(path.read_text(encoding="utf-8"))
+        upstream = repo_from_url(fm["vendored-from"]) if fm.get("vendored-from") else "native"
+        skills.append(
+            Skill(
+                name=fm.get("name") or path.parent.name,
+                plugin=path.parents[2].name,
+                upstream=upstream,
+                path=path,
+            )
+        )
+    names = [s.name for s in skills]
+    dupes = sorted({n for n in names if names.count(n) > 1})
+    if dupes:
+        raise SkillGraphError(f"duplicate skill names: {', '.join(dupes)}")
+    return skills
+
+
+def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tuple[str, str], str], set[str]]:
+    """Return ({(source, target): strongest tier}, external target names).
+
+    `texts` maps skill name to the full SKILL.md content, frontmatter included.
+    """
+    names = sorted({s.name for s in skills}, key=len, reverse=True)  # longest first
+    known = set(names)
+    alt = "|".join(re.escape(n) for n in names)
+
+    reference = re.compile(r"\bthe [`']?(" + alt + r")[`']?(?=\s+skill\b)")
+    route = re.compile(r"\broutes?(?: the user)? to [`']?(" + alt + r")\b")
+    mention_verb = re.compile(r"\b(?:use|see|call|invoke|consult)(?: the)? [`']?(" + alt + r")\b")
+    mention_tick = re.compile(r"\bthe [a-z][a-z0-9]* `(" + alt + ")`")
+    # Strong tiers also discover external (non-inventory) targets.
+    reference_ext = re.compile(r"\bthe [`']?(" + KEBAB + r")[`']?(?=\s+skill\b)")
+    route_ext = re.compile(r"\broutes?(?: the user)? to [`']?(" + KEBAB + r")\b")
+    invoke_phrase = re.compile(r"Skill tool")
+    invoke_token = re.compile(r'"([a-z0-9-]+)"')
+
+    edges: dict[tuple[str, str], str] = {}
+    externals: set[str] = set()
+
+    def add(source: str, target: str, tier: str) -> None:
+        if target == source:
+            return
+        if target not in known:
+            # Mentions never invent externals; externals must be kebab-shaped.
+            if tier not in SOLID_TIERS or not re.fullmatch(KEBAB, target):
+                return
+            externals.add(target)
+        key = (source, target)
+        if key not in edges or TIER_RANK[tier] < TIER_RANK[edges[key]]:
+            edges[key] = tier
+
+    for skill in skills:
+        text = texts[skill.name]
+        # invoke: every quoted name opening within the window after "Skill tool"
+        for m in invoke_phrase.finditer(text):
+            line_end = text.find("\n", m.end())
+            tail = text[m.end() : line_end if line_end != -1 else len(text)]
+            for q in invoke_token.finditer(tail):
+                if q.start() < INVOKE_WINDOW:
+                    add(skill.name, q.group(1), "invoke")
+        for rx, tier in (
+            (reference, "reference"),
+            (route, "route"),
+            (mention_verb, "mention"),
+            (mention_tick, "mention"),
+            (reference_ext, "reference"),
+            (route_ext, "route"),
+        ):
+            for m in rx.finditer(text):
+                add(skill.name, m.group(1), tier)
+    return edges, externals
+
+
+def render(skills: list[Skill], edges: dict[tuple[str, str], str], externals: set[str]) -> str:
+    """Render the inventory, relations, and external nodes as a Mermaid flowchart."""
+    lines = [
+        "%%{init: {'flowchart': {'curve': 'step'}}}%%",
+        "flowchart LR",
+        "",
+    ]
+    for plugin in sorted({s.plugin for s in skills}):
+        members = sorted((s for s in skills if s.plugin == plugin), key=lambda s: s.name)
+        repos = sorted({s.upstream for s in members if s.upstream != "native"})
+        title = f"{plugin} (vendored from {', '.join(repos)})" if repos else f"{plugin} (native)"
+        lines.append(f'subgraph {plugin}["{title}"]')
+        lines.extend(f"  {s.name}" for s in members)
+        lines.append("end")
+        lines.append("")
+    if externals:
+        lines.extend(f"  {name}" for name in sorted(externals))
+        lines.append("")
+    for source, target in sorted(edges):
+        dotted = edges[(source, target)] == "mention" or target in externals
+        arrow = "-.->" if dotted else "-->"
+        lines.append(f"  {source} {arrow} {target}")
+    if externals:
+        lines.append("")
+        lines.append("classDef external stroke-dasharray: 4 4, fill:#f9f9f9")
+        lines.append(f"class {','.join(sorted(externals))} external")
+    lines.append("")
+    return "\n".join(lines)
+
+
+def build_diagram(root: Path) -> str:
+    """Scan the repository at root and return the Mermaid diagram."""
+    skills = load_inventory(root)
+    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
+    edges, externals = extract_edges(skills, texts)
+    return render(skills, edges, externals)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        prog="skill-graph",
+        description="Print a Mermaid diagram of skill-to-skill relations.",
+    )
+    parser.add_argument("--root", help="Repository root to scan (default: current directory)")
+    parser.add_argument("--out", help="Write the diagram to FILE instead of stdout")
+    args = parser.parse_args()
+
+    try:
+        diagram = build_diagram(Path(args.root) if args.root else Path.cwd())
+    except SkillGraphError as e:
+        print(f"error: {e}", file=sys.stderr)
+        sys.exit(1)
+    if args.out:
+        Path(args.out).write_text(diagram, encoding="utf-8")
+    else:
+        sys.stdout.write(diagram)
+
+
+if __name__ == "__main__":
+    main()
