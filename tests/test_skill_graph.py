@@ -269,7 +269,7 @@ if __name__ == "__main__":
             except AssertionError as e:
                 print(f"  FAIL {_name}: {e}")
                 _failed += 1
-            except Exception as e:  # noqa: BLE001
+            except Exception as e:
                 print(f"  ERROR {_name}: {e}")
                 _failed += 1
     if _failed:
