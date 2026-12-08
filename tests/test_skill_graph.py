@@ -59,7 +59,7 @@ def _write_skill(
     skill_dir.mkdir(parents=True, exist_ok=True)
     fm = f"---\nname: {name}\ndescription: fixture\n"
     if depends_on:
-        fm += f"depends-on: [{', '.join(depends_on)}]\n"
+        fm += f"dependencies: [{', '.join(depends_on)}]\n"
     if vendored_from:
         fm += f"metadata:\n  vendored-from: {vendored_from}\n"
     path = skill_dir / "SKILL.md"
@@ -181,10 +181,10 @@ def test_check_validates_metadata_against_prose(tmp_path=None):
     assert problems == [
         "demo/plugin.json: dependencies key 'ghost' names no skill in plugin 'demo'",
         "drift: prose references 'alpha' but plugin.json dependencies does not declare it",
-        "frontmatter-vendor: vendored skill carries depends-on frontmatter; declare it in plugin.json dependencies",
+        "frontmatter-vendor: vendored skill declares dependencies in frontmatter; use plugin.json instead",
         "iota: declares 'NotASkill', which is not skill-shaped",
-        "mu: native skill declared in plugin.json dependencies; use depends-on frontmatter",
-        "theta: prose references 'alpha' but depends-on does not declare it",
+        "mu: native skill declared in plugin.json dependencies; declare in frontmatter instead",
+        "theta: prose references 'alpha' but frontmatter dependencies does not declare it",
     ]
     assert infos == [
         "frontmatter-vendor: declares 'alpha' with no prose backing (intent)",
@@ -198,7 +198,7 @@ def test_check_validates_metadata_against_prose(tmp_path=None):
 # ---------------------------------------------------------------------------
 
 # The exact edge set skill-graph must produce for this repository, from
-# declared metadata only: native frontmatter depends-on plus vendored
+# declared metadata only: native frontmatter dependencies plus vendored
 # plugin.json dependencies. External targets (adaptive-metrics, dpm-finder)
 # are not vendored here; they are declared by the prometheus skills and
 # render as dashed external nodes.
