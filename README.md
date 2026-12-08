@@ -71,15 +71,15 @@ skillctl test                          # run trigger detection tests for all ski
 skillctl test --skill <name> --verbose # test a single skill with per-case output
 skillctl doctor                        # report links, orphans, broken symlinks
 skillctl help                          # show detailed help with examples
-bin/skill-graph                        # print a Mermaid diagram of skill relations
-bin/skill-graph --check                # fail when prose relations are missing from declared metadata
-bin/skill-graph --markdown --out docs/skill-graph.md  # regenerate the committed diagram
+skill-graph                            # print a Mermaid diagram of skill relations
+skill-graph --check                    # fail when prose relations are missing from declared metadata
+skill-graph --markdown --out docs/skill-graph.md  # regenerate the committed diagram
 ```
 
 
 ## Skill dependencies
 
-Skill-to-skill dependencies are declared in each plugin's `plugin.json` under `dependencies` — a map of skill name to the skills it invokes, routes to, or defers to. `bin/skill-graph` renders them as a Mermaid diagram; `bin/skill-graph --check` fails when a skill's prose references a relation its plugin's manifest does not declare. The rendered graph is committed at [docs/skill-graph.md](docs/skill-graph.md) — a golden test fails when it drifts from the manifests; regenerate with `bin/skill-graph --markdown --out docs/skill-graph.md`.
+Skill-to-skill dependencies are declared in each plugin's `plugin.json` under `dependencies` — a map of skill name to the skills it invokes, routes to, or defers to. `skill-graph` renders them as a Mermaid diagram; `skill-graph --check` fails when a skill's prose references a relation its plugin's manifest does not declare. The rendered graph is committed at [docs/skill-graph.md](docs/skill-graph.md) — a golden test fails when it drifts from the manifests; regenerate with `skill-graph --markdown --out docs/skill-graph.md`.
 
 ## Context file
 
