@@ -66,7 +66,7 @@ Restrict to specific operating systems. Omit to load on all platforms (default).
 platforms: [macos, linux]   # Valid values: macos, linux, windows
 ```
 
-### `depends-on`
+### `dependencies`
 Skills this skill invokes, routes to, or defers to. `bin/skill-graph` renders the relation diagram from declared metadata only, and `skill-graph --check` fails when prose references a skill missing from the declared metadata.
 
 - **Type:** inline list of skill names
@@ -75,7 +75,7 @@ Skills this skill invokes, routes to, or defers to. `bin/skill-graph` renders th
 - **Distinct from** `metadata.related_skills`, which is an unvalidated discovery hint
 
 ```yaml
-depends-on: [linear-ticket]
+dependencies: [linear-ticket]
 ```
 
 ### `required_environment_variables`
@@ -157,7 +157,7 @@ description: >
 version: 1.0.0
 author: your-name
 license: MIT
-depends-on: [release-notes]
+dependencies: [release-notes]
 metadata:
   tags: [DevOps, Deployment, CI/CD]
   related_skills: [open-pr, release-notes]
