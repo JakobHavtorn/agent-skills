@@ -429,6 +429,20 @@ def test_validate_flags_broken_reference():
     assert any("broken reference references/missing.md" in problem for problem in problems)
 
 
+def test_validate_accepts_multi_dot_reference_names():
+    """A reference with a multi-dot filename resolves to its full name."""
+    root = Path(tempfile.mkdtemp())
+    skill = root / "demo"
+    _write_skill(
+        skill,
+        body="Drive them with scripts/hitl-loop.template.sh.\n",
+        extra_files={"scripts/hitl-loop.template.sh": "#!/usr/bin/env bash\n"},
+        provenance=True,
+    )
+    problems = validate_materialized_skill(skill)
+    assert not any("broken reference" in problem for problem in problems)
+
+
 def test_validate_flags_long_skill_md():
     """A SKILL.md past the line limit is flagged."""
     root = Path(tempfile.mkdtemp())
