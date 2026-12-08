@@ -67,11 +67,11 @@ platforms: [macos, linux]   # Valid values: macos, linux, windows
 ```
 
 ### `depends-on`
-Skills this skill invokes, routes to, or defers to. `bin/skill-graph` reads the list directly when drawing the relation diagram, and `skill-graph --check` fails when a skill's prose references a skill missing from this list.
+Skills this skill invokes, routes to, or defers to. `bin/skill-graph` renders the relation diagram from declared metadata only, and `skill-graph --check` fails when prose references a skill missing from the declared metadata.
 
 - **Type:** inline list of skill names
-- **Scope:** native skills only. Vendored skills stay byte-identical to upstream and cannot carry the key; their relations stay prose-derived
-- **Semantics:** the list declares edge existence; prose still sets the tier. Entries with no prose backing render as solid "declare" edges — intent declarations, allowed
+- **Scope:** native skills only. Vendored skills stay byte-identical to upstream and cannot carry the key; declare their dependencies in the plugin's `plugin.json` `dependencies` map instead
+- **Semantics:** the list declares edge existence. Entries with no prose backing are intent declarations — allowed, reported as info by `--check`
 - **Distinct from** `metadata.related_skills`, which is an unvalidated discovery hint
 
 ```yaml

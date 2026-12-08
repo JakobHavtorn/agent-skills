@@ -1,6 +1,18 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "grafana",
+  "dependencies": {
+    "performance-rca": ["profilecli-insights", "pyroscope"],
+    "prometheus-cardinality-troubleshooter": [
+      "adaptive-metrics",
+      "dpm-finder",
+      "prometheus-label-strategy"
+    ],
+    "prometheus-label-strategy": [
+      "adaptive-metrics",
+      "prometheus-cardinality-troubleshooter"
+    ]
+  },
   "sources": [
     {
       "repo": "grafana/skills",

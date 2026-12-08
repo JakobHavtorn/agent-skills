@@ -1,14 +1,32 @@
 #!/usr/bin/env python3
 """skill-graph — print a Mermaid diagram of skill-to-skill relations.
 
-Scans every plugins/<plugin>/skills/<skill>/SKILL.md under a repository root,
-builds an inventory of skills (frontmatter `name:`, falling back to the
-directory name; `vendored-from:` upstream, else native), then extracts
-directed skill-to-skill relations from the full file text, frontmatter
-included — some routing phrases live in the folded `description:`.
+Scans every plugins/<plugin>/skills/<skill>/SKILL.md under a repository
+root and builds an inventory of skills (frontmatter `name:`, falling
+back to the directory name; `vendored-from:` upstream, else native).
 
-Edge tiers, strongest first (multiple hits between the same pair collapse
-to one edge keeping the strongest tier):
+Declared metadata is the source of truth for rendering:
+
+- native skills declare dependencies in frontmatter `depends-on:`
+  (inline list);
+- vendored skills stay byte-identical to upstream and cannot carry the
+  key, so their dependencies are declared in the plugin's `plugin.json`
+  `dependencies` map instead.
+
+The render path reads only frontmatter and manifests — never prose.
+Prose extraction survives solely inside `--check`, the drift validator:
+it scans SKILL.md text (frontmatter included — some routing phrases live
+in the folded `description:`) and fails when prose references a relation
+the declared metadata does not cover, or when the metadata breaks policy:
+a vendored skill carrying `depends-on` frontmatter, a native skill
+declared in a manifest, a manifest key naming no skill, or a declared
+target that is neither an inventory name nor skill-shaped. Declared
+entries with no prose backing are intent declarations — allowed,
+reported as info. Unknown declared targets become external nodes
+(dashed), exactly like prose-discovered externals.
+
+Prose edge tiers, strongest first (multiple hits between the same pair
+collapse to one edge keeping the strongest tier):
 
   invoke     a double-quoted skill name whose opening quote sits within ~30
              chars after the phrase "Skill tool" — covers `Call the Skill
@@ -21,20 +39,9 @@ to one edge keeping the strongest tier):
              article-noun phrase, e.g. `the argument `to-tickets` takes`
 
 External targets: the strong tiers (invoke, reference, route) also match
-skill-shaped kebab tokens (lowercase, at least one hyphen) that are not in
-the inventory; those become dashed external nodes with dotted edges (today:
-adaptive-metrics, dpm-finder). The mention tiers only link inventory names,
-so a bare `use ripgrep` cannot invent an external skill.
-
-Frontmatter `depends-on:` (inline list) declares a skill's dependencies
-directly. For native skills it is authoritative for edge existence;
-`--check` fails when prose references a skill that is not declared, and
-prints intent-only entries (declared, no prose backing) as info. Vendored
-skills stay byte-identical to upstream and cannot carry the key, so their
-edges remain prose-derived and --check skips them. Declared edges keep
-their prose tier when prose also supports them; without prose support they
-render as solid "declare" edges. Unknown declared targets become external
-nodes, like prose-discovered externals.
+skill-shaped kebab tokens (lowercase, at least one hyphen) that are not
+in the inventory. The mention tiers only link inventory names, so a bare
+`use ripgrep` cannot invent an external skill.
 
 All patterns are case-sensitive. Capitalized product names in prose (Loki,
 PromQL, Pyroscope) never match the lowercase skill names. The name
@@ -51,28 +58,30 @@ v1 scope and known fuzzy spots:
   the article-noun anchor for that tier.
 - Product-named skills (loki, prometheus, pyroscope, tempo, mimir, alloy,
   promql) can be mentioned as products in prose; today's repo yields only
-  true edges, but new skills could add false "mention" edges — mentions are
-  the weakest tier by design.
+  true edges, but new skills could add false "mention" edges that --check
+  would report as undeclared relations — mentions are the weakest tier
+  by design.
 
 Usage:
   skill-graph                          # scan the current directory
   skill-graph --root /path/to/repo     # scan another checkout
   skill-graph --out graph.mmd          # write to a file instead of stdout
-  skill-graph --check                  # validate depends-on frontmatter instead of rendering
+  skill-graph --check                  # validate declared metadata against prose
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 INVOKE_WINDOW = 30  # chars after the phrase "Skill tool" that may hold quoted names
 KEBAB = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+"  # skill-shaped token: hyphen required
-TIER_RANK = {"invoke": 0, "reference": 1, "route": 2, "declare": 3, "mention": 4}
-SOLID_TIERS = ("invoke", "reference", "route", "declare")
+TIER_RANK = {"invoke": 0, "reference": 1, "route": 2, "mention": 3}
+SOLID_TIERS = ("invoke", "reference", "route")
 
 
 class SkillGraphError(Exception):
@@ -87,7 +96,17 @@ class Skill:
     plugin: str
     upstream: str  # repository (from vendored-from:) or "native"
     path: Path
-    declared: list[str]  # depends-on entries; native skills only, by policy
+    declared_fm: list[str] = field(default_factory=list)  # frontmatter depends-on
+    declared_manifest: list[str] = field(default_factory=list)  # plugin.json dependencies
+
+    @property
+    def declared(self) -> list[str]:
+        """All declared dependency targets, frontmatter and manifest combined."""
+        combined: list[str] = []
+        for target in self.declared_fm + self.declared_manifest:
+            if target not in combined:
+                combined.append(target)
+        return combined
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -125,22 +144,46 @@ def repo_from_url(url: str) -> str:
     return repo.rstrip("/")
 
 
-def load_inventory(root: Path) -> list[Skill]:
+def load_manifests(root: Path) -> dict[str, dict[str, list[str]]]:
+    """Read every plugin.json dependencies map: plugin name -> {skill name -> targets}."""
+    manifests: dict[str, dict[str, list[str]]] = {}
+    for manifest_path in sorted(root.glob("plugins/*/plugin.json")):
+        plugin = manifest_path.parent.name
+        try:
+            data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as e:
+            raise SkillGraphError(f"{manifest_path}: invalid JSON: {e}") from e
+        deps = data.get("dependencies") or {}
+        if not isinstance(deps, dict):
+            raise SkillGraphError(f"{manifest_path}: dependencies must map skill name to a list of names")
+        for skill_name, targets in deps.items():
+            if not isinstance(targets, list) or not all(isinstance(t, str) for t in targets):
+                raise SkillGraphError(f"{manifest_path}: dependencies['{skill_name}'] must be a list of names")
+        manifests[plugin] = {str(k): [str(t) for t in v] for k, v in deps.items()}
+    return manifests
+
+
+def load_inventory(root: Path, manifests: dict[str, dict[str, list[str]]] | None = None) -> list[Skill]:
     """Inventory every plugins/<plugin>/skills/<skill>/SKILL.md under root."""
+    if manifests is None:
+        manifests = load_manifests(root)
     files = sorted(root.glob("plugins/*/skills/*/SKILL.md"))
     if not files:
         raise SkillGraphError(f"no plugins/*/skills/*/SKILL.md found under {root}")
     skills: list[Skill] = []
     for path in files:
         fm = parse_frontmatter(path.read_text(encoding="utf-8"))
+        name = fm.get("name") or path.parent.name
         upstream = repo_from_url(fm["vendored-from"]) if fm.get("vendored-from") else "native"
+        plugin = path.parents[2].name
         skills.append(
             Skill(
-                name=fm.get("name") or path.parent.name,
-                plugin=path.parents[2].name,
+                name=name,
+                plugin=plugin,
                 upstream=upstream,
                 path=path,
-                declared=parse_depends_on(fm),
+                declared_fm=parse_depends_on(fm),
+                declared_manifest=list(manifests.get(plugin, {}).get(name, [])),
             )
         )
     names = [s.name for s in skills]
@@ -154,6 +197,7 @@ def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dic
     """Return prose-derived ({(source, target): strongest tier}, external target names).
 
     `texts` maps skill name to the full SKILL.md content, frontmatter included.
+    Used by check() only — rendering reads declared metadata exclusively.
     """
     names = sorted({s.name for s in skills}, key=len, reverse=True)  # longest first
     known = set(names)
@@ -206,16 +250,16 @@ def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dic
     return edges, externals
 
 
-def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tuple[str, str], str], set[str]]:
-    """Return ({(source, target): strongest tier}, external target names).
+def extract_edges(skills: list[Skill]) -> tuple[set[tuple[str, str]], set[str]]:
+    """Return declared ({(source, target)}, external target names).
 
-    Prose edges merged with frontmatter depends-on declarations. Declared
-    edges keep the prose tier when prose also supports them; without prose
-    support they are solid "declare" edges. Unknown declared targets become
-    external nodes, exactly like prose-discovered externals.
+    Frontmatter and manifest declarations only — prose is never read.
+    Unknown declared targets become external nodes; non-skill-shaped
+    unknown targets are skipped (check() reports them).
     """
-    edges, externals = extract_prose_edges(skills, texts)
     known = {s.name for s in skills}
+    edges: set[tuple[str, str]] = set()
+    externals: set[str] = set()
     for skill in skills:
         for target in skill.declared:
             if target == skill.name or not target:
@@ -224,42 +268,58 @@ def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tupl
                 if not re.fullmatch(KEBAB, target):
                     continue  # not skill-shaped; check() reports it
                 externals.add(target)
-            key = (skill.name, target)
-            if key not in edges or TIER_RANK["declare"] < TIER_RANK[edges[key]]:
-                edges[key] = "declare"
+            edges.add((skill.name, target))
     return edges, externals
 
 
-def check(skills: list[Skill], texts: dict[str, str]) -> tuple[list[str], list[str]]:
-    """Validate native skills' depends-on against their prose.
+def check(
+    skills: list[Skill], texts: dict[str, str], manifests: dict[str, dict[str, list[str]]]
+) -> tuple[list[str], list[str]]:
+    """Validate declared metadata against prose.
 
-    Returns (problems, infos). A problem is a prose-referenced skill missing
-    from depends-on, or a declared entry that is neither an inventory name
-    nor skill-shaped. An info is a declared entry with no prose backing — an
-    intent declaration, allowed. Vendored skills carry no depends-on by
-    policy; their prose edges are authoritative and never checked.
+    Returns (problems, infos). Problems: a prose-referenced relation that
+    no declared metadata covers; a declared target that is neither an
+    inventory name nor skill-shaped; a vendored skill carrying `depends-on`
+    frontmatter; a native skill declared in a manifest; a manifest key
+    naming no skill in its plugin. Infos: declared entries with no prose
+    backing — intent declarations, allowed.
     """
     prose, _externals = extract_prose_edges(skills, texts)
     known = {s.name for s in skills}
     problems: list[str] = []
     infos: list[str] = []
     for skill in skills:
-        if skill.upstream != "native":
-            continue
         prose_targets = {target for (source, target) in prose if source == skill.name}
-        for target in sorted(prose_targets - set(skill.declared)):
-            problems.append(f"{skill.name}: prose references '{target}' but depends-on does not declare it")
-        for target in sorted(set(skill.declared) - prose_targets):
+        declared = set(skill.declared)
+        declared_in = "plugin.json dependencies" if skill.upstream != "native" else "depends-on"
+        for target in sorted(prose_targets - declared):
+            problems.append(f"{skill.name}: prose references '{target}' but {declared_in} does not declare it")
+        for target in sorted(declared - prose_targets):
             if target not in known and not re.fullmatch(KEBAB, target):
-                problems.append(f"{skill.name}: depends-on declares '{target}', which is not skill-shaped")
+                problems.append(f"{skill.name}: declares '{target}', which is not skill-shaped")
             else:
-                infos.append(f"{skill.name}: depends-on declares '{target}' with no prose backing (intent)")
+                infos.append(f"{skill.name}: declares '{target}' with no prose backing (intent)")
+        if skill.upstream != "native" and skill.declared_fm:
+            problems.append(
+                f"{skill.name}: vendored skill carries depends-on frontmatter; declare it in plugin.json dependencies"
+            )
+        if skill.upstream == "native" and skill.declared_manifest:
+            problems.append(
+                f"{skill.name}: native skill declared in plugin.json dependencies; use depends-on frontmatter"
+            )
+    for plugin, deps in sorted(manifests.items()):
+        plugin_skills = {s.name for s in skills if s.plugin == plugin}
+        for skill_name in sorted(deps):
+            if skill_name not in plugin_skills:
+                problems.append(
+                    f"{plugin}/plugin.json: dependencies key '{skill_name}' names no skill in plugin '{plugin}'"
+                )
     problems.sort()
     infos.sort()
     return problems, infos
 
 
-def render(skills: list[Skill], edges: dict[tuple[str, str], str], externals: set[str]) -> str:
+def render(skills: list[Skill], edges: set[tuple[str, str]], externals: set[str]) -> str:
     """Render the inventory, relations, and external nodes as a Mermaid flowchart."""
     lines = [
         "%%{init: {'flowchart': {'curve': 'step'}}}%%",
@@ -278,8 +338,7 @@ def render(skills: list[Skill], edges: dict[tuple[str, str], str], externals: se
         lines.extend(f"  {name}" for name in sorted(externals))
         lines.append("")
     for source, target in sorted(edges):
-        dotted = edges[(source, target)] == "mention" or target in externals
-        arrow = "-.->" if dotted else "-->"
+        arrow = "-.->" if target in externals else "-->"
         lines.append(f"  {source} {arrow} {target}")
     if externals:
         lines.append("")
@@ -292,8 +351,7 @@ def render(skills: list[Skill], edges: dict[tuple[str, str], str], externals: se
 def build_diagram(root: Path) -> str:
     """Scan the repository at root and return the Mermaid diagram."""
     skills = load_inventory(root)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    edges, externals = extract_edges(skills, texts)
+    edges, externals = extract_edges(skills)
     return render(skills, edges, externals)
 
 
@@ -307,16 +365,17 @@ def main() -> None:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Validate native skills' depends-on against their prose instead of rendering",
+        help="Validate declared metadata against prose instead of rendering",
     )
     args = parser.parse_args()
 
     root = Path(args.root) if args.root else Path.cwd()
     try:
         if args.check:
-            skills = load_inventory(root)
+            manifests = load_manifests(root)
+            skills = load_inventory(root, manifests)
             texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-            problems, infos = check(skills, texts)
+            problems, infos = check(skills, texts, manifests)
             for line in infos:
                 print(f"info: {line}", file=sys.stderr)
             for line in problems:
