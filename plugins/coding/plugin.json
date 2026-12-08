@@ -11,11 +11,6 @@
       "policy": "pin",
       "include": ["skills/api-designer"],
       "license": "MIT"
-    },
-    {
-      "repo": "steffen-karlsson/skills",
-      "policy": "pin",
-      "include": ["delete-comments"]
     }
   ]
 }

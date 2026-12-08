@@ -1,8 +1,6 @@
 ---
 name: delete-comments
 description: Audit and delete code comments across a codebase or a specific section. Categorizes every comment (tautology, history, excuse, stale, decision record), deletes the ones that don't earn their keep, prepares tickets for hacky implementations exposed by excuse comments (asking where to track them), and preserves important decisions as ADRs. Use when asked to clean up, review, or delete comments.
-metadata:
-  vendored-from: https://github.com/steffen-karlsson/skills/tree/3195a74127a6c9258e8c6306200efbc6d806094f/delete-comments
 ---
 
 # Delete Comments

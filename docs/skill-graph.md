@@ -9,7 +9,7 @@ Regenerate with `bin/skill-graph --markdown --out docs/skill-graph.md`.
 %%{init: {'flowchart': {'curve': 'step'}}}%%
 flowchart LR
 
-subgraph coding["coding (vendored from github.com/Jeffallan/claude-skills, github.com/steffen-karlsson/skills)"]
+subgraph coding["coding (vendored from github.com/Jeffallan/claude-skills)"]
   api-designer
   delete-comments
   find-skills
