@@ -1,10 +1,10 @@
 # review-pr-comments
 
-Address PR review comments by fetching all review comments via `gh api`, assessing which warrant code changes, implementing those changes, and running the linter. Does not commit or push.
+Address PR review comments by fetching unresolved review threads via `gh api`, assessing which warrant code changes, implementing those changes, and running the linter. Does not commit or push.
 
 ## What it does
 
-Fetches all review comments and review-level comments on a PR via GitHub's REST API, presents an assessment of each comment to the user, and implements code changes for comments that warrant them. Runs the linter after changes but does not commit or push.
+Fetches unresolved review threads on a PR via GitHub's GraphQL API and review-level comments via the REST API, presents an assessment of each thread to the user, and implements code changes for threads that warrant them. Runs the linter after changes but does not commit or push.
 
 ## Triggers
 

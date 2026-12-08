@@ -1,8 +1,8 @@
 ---
 name: review-pr-comments
 description: >-
-  Address PR review comments by fetching all review comments via gh api,
-  assessing which warrant code changes, implementing those changes, and
+  Address PR review comments by fetching unresolved review threads and
+  review-level comments via gh api, assessing which warrant code changes, implementing those changes, and
   running the linter. Does not commit or push. This skill should be used
   when the user asks to address, fix, or respond to PR review comments,
   handle code review feedback, or work through review comments on a pull
@@ -12,7 +12,7 @@ allowed-tools: Bash(gh:*) Bash(ruff:*) Bash(golangci-lint:*) Read
 
 ## Overview
 
-Fetch all review comments and review-level comments on a PR via GitHub's REST API, present an assessment of each comment to the user, and implement code changes for comments that warrant them. Runs the linter after changes but does not commit or push — the user reviews locally before deciding to commit.
+Fetch unresolved review threads on a PR via GitHub's GraphQL API and review-level comments via the REST API, present an assessment of each thread to the user, and implement code changes for threads that warrant them. Runs the linter after changes but does not commit or push — the user reviews locally before deciding to commit.
 
 ---
 
@@ -60,31 +60,63 @@ gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null
 
 ---
 
-## Step 3: Fetch all review comments
+## Step 3: Fetch review threads and review-level comments
 
-Fetch both inline review comments and review-level comments in parallel:
+Fetch inline review threads and review-level comments:
 
 ```bash
-gh api repos/{owner}/{repo}/pulls/{pr}/comments --paginate
+gh api graphql -f query='
+query($owner: String!, $repo: String!, $pr: Int!) {
+  repository(owner: $owner, name: $repo) {
+    pullRequest(number: $pr) {
+      reviewThreads(first: 100) {
+        pageInfo { hasNextPage }
+        nodes {
+          id
+          isResolved
+          isOutdated
+          comments(first: 20) {
+            nodes {
+              databaseId
+              body
+              path
+              line
+              diffHunk
+              author { login }
+            }
+          }
+        }
+      }
+    }
+  }
+}' -F owner={owner} -F repo={repo} -F pr={pr}
 ```
 
 ```bash
 gh api repos/{owner}/{repo}/pulls/{pr}/reviews --paginate
 ```
 
-- **Inline comments** (`pulls/{pr}/comments`): Line-by-line comments on specific code. Each has `path`, `line`, `body`, `user`, and `state` (whether resolved/dismissed).
+- **Review threads** (GraphQL `reviewThreads`): grouped inline comments. Each thread has `id`, `isResolved`, and `isOutdated`. Each comment has `path`, `line`, `body`, `author`, and `diffHunk` — the code context around the comment.
 - **Review-level comments** (`pulls/{pr}/reviews`): Summary comments left at the review level. Each has `body`, `user`, and `state` (approved, changes_requested, commented, dismissed).
 
-**Gate:** If both endpoints return empty arrays, tell the user there are no review comments to address and stop.
+Thread filtering:
+
+- Process only threads where `isResolved = false` — resolved feedback is done.
+- Threads with `isOutdated = true` point at lines that changed after the comment. Assess them as **Already addressed** unless the concern still applies.
+- In a thread with several comments, read the whole thread — the latest comment carries the current intent.
+
+**Gate:** If there are no unresolved threads and the reviews endpoint returns an empty array, tell the user there are no review comments to address and stop.
+
+**Gate:** If `pageInfo.hasNextPage` is `true`, only the first 100 threads were fetched. Warn the user before proceeding. Threads with more than 20 comments are truncated to the first 20.
 
 ---
 
 ## Step 4: Assess each comment
 
-For each comment, present an assessment to the user:
+For each unresolved thread and review-level comment, present an assessment to the user:
 
 ```
-### Comment N: <author> on <file:line>
+### Thread N: <author> on <file:line>
 
 > <comment body excerpt>
 
