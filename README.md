@@ -121,6 +121,7 @@ Software engineering skills — Linear tickets, pull requests, code review.
 | Skill | Description |
 |---|---|
 | [api-designer](plugins/coding/skills/api-designer) | Design REST/GraphQL APIs with OpenAPI 3.1 specs — resource modeling, versioning, pagination, RFC 7807 errors (vendored from Jeffallan/claude-skills) |
+| [delete-comments](plugins/coding/skills/delete-comments) | Audit and delete code comments — categorize each (tautology, history, excuse, stale, decision record), delete the dead ones, file tickets for hacks, preserve decisions as ADRs (vendored from steffen-karlsson/skills) |
 | [find-skills](plugins/coding/skills/find-skills) | Discover and install skills from the open agent skills ecosystem |
 | [frontend-design](plugins/coding/skills/frontend-design) | Distinctive, intentional visual design for new or reshaped UI |
 | [incident-trace](plugins/coding/skills/incident-trace) | Trace incidents through backend services from Loki logs — receipts, negative evidence, verdicts |
