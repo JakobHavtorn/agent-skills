@@ -107,8 +107,8 @@ Delete the comment, then create a ticket for the underlying hacky implementation
    <what becomes easier and what becomes harder>
    ```
 
-5. Name it per the directory's existing convention; if there is none, use `NNN-<kebab-title>.md` with the next free number (start at `001`).
-6. Then delete the comment (or replace it with the one-line pointer, per step 4).
+6. Name it per the directory's existing convention; if there is none, use `NNN-<kebab-title>.md` with the next free number (start at `001`).
+7. Then delete the comment (or replace it with the one-line pointer, per step 4).
 
 ## Guardrails
 
