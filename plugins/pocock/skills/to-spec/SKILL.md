@@ -1,31 +1,25 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec written as a markdown document in the repo. This skill should be used when the user wants to synthesize what was already discussed into a written spec, without an interview."
+description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
 disable-model-invocation: true
 license: MIT
 metadata:
-  vendored-from: https://github.com/mattpocock/skills/tree/5863806dd4e15c63174bee4e7515a4256792ecfa/skills/engineering/to-spec
+  vendored-from: https://github.com/mattpocock/skills/tree/9169c92c5e536f285f006f878095963b4afc675e/skills/engineering/to-spec
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-## Step 1: Detect where the spec goes
+The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
-Look for an existing specs convention in the repo (a `docs/specs/` or `specs/` directory, or an existing spec file to follow). If none exists, default to `docs/specs/<feature-slug>.md` and confirm the location with the user.
+## Process
 
-## Step 2: Explore the repo
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-Explore the repo to understand the current state of the codebase, if you haven't already.
-
-## Step 3: Sketch the seams
-
-Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
+2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
 Check with the user that these seams match their expectations.
 
-## Step 4: Write the spec
-
-Write the spec using the template below:
+3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
 <spec-template>
 
@@ -82,7 +76,3 @@ A description of the things that are out of scope for this spec.
 Any further notes about the feature.
 
 </spec-template>
-
-## Step 5: Save the spec
-
-Write the spec as a markdown document at the location from step 1. Mention the path to the user; it is the argument `to-tickets` takes to decompose the spec into tickets.

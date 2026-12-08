@@ -97,6 +97,17 @@ Before writing tests, study how the project structures them: file layout, fixtur
 
 Before reporting work complete, run the tests covering the changed code and the linter on changed files. If no test suite exists, smoke-test the changed path directly. Never claim "done" without exercising the change.
 
+## Issue tracker
+
+This section is the issue-tracker provision the vendored `pocock` skills expect; it carries the content their setup doc would write to `docs/agents/issue-tracker.md`.
+
+- The issue tracker is Linear. Reach it through the Linear MCP server.
+- Fetch issues by ID through the Linear MCP. State the title before starting work.
+- Create issues with the `linear-ticket` skill.
+- Record blocking edges as Linear blocking relations.
+- Decompose an existing issue into its sub-issues.
+- `ready-for-agent` is the triage label for tickets an agent can grab.
+
 ## Config repositories
 
 Two repos manage shell, agent, and harness configuration. Both use PRs to `main`.

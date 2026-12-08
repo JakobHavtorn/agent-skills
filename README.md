@@ -154,7 +154,7 @@ Project management and team productivity skills.
 
 ### `pocock`
 
-Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) at commit `5863806d` (MIT). Pin-controlled: updates land only by deliberate re-vendoring, not automatically.
+Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) at commit `9169c92` (MIT). Pin-controlled: updates land only by deliberate re-vendoring, not automatically.
 
 | Skill | Description |
 |---|---|
@@ -167,13 +167,13 @@ Engineering and planning workflow skills — vendored from [mattpocock/skills](h
 | [grilling](plugins/pocock/skills/grilling) | Stress-test a plan or decision via a design-tree interview in rounds (vendored from mattpocock/skills) |
 | [handoff](plugins/pocock/skills/handoff) | Compact the session into a handoff document for the next agent (vendored from mattpocock/skills) |
 | [implement](plugins/pocock/skills/implement) | Build the work described by a spec or tickets, driving tdd at pre-agreed seams and closing with code-review (user-invoked, vendored from mattpocock/skills) |
-| [improve-codebase-architecture](plugins/pocock/skills/improve-codebase-architecture) | Survey a codebase for deepening opportunities, present an HTML report, then grill the pick (user-invoked, vendored from mattpocock/skills) |
+| [improve-codebase-architecture](plugins/pocock/skills/improve-codebase-architecture) | Scan a codebase for deepening opportunities, present a visual HTML report, then grill the pick (user-invoked, vendored from mattpocock/skills) |
 | [pr](plugins/pocock/skills/pr) | The shape a PR body — summary as the smallest visual, before/after evidence, merge-danger call (vendored from mattpocock/skills) |
 | [prototype](plugins/pocock/skills/prototype) | Throwaway prototype to answer a design question — shareable logic demo or switchable UI variants (vendored from mattpocock/skills) |
 | [research](plugins/pocock/skills/research) | Investigate a question against primary sources via a background agent, captured as a cited markdown doc (vendored from mattpocock/skills) |
 | [tdd](plugins/pocock/skills/tdd) | Test-driven development — red-green-refactor with tests worth keeping (vendored from mattpocock/skills) |
-| [to-spec](plugins/pocock/skills/to-spec) | Turn the current conversation into a spec as a markdown document (vendored from mattpocock/skills) |
-| [to-tickets](plugins/pocock/skills/to-tickets) | Decompose a plan into tracer-bullet tickets with blocking edges, published to Linear (vendored from mattpocock/skills) |
+| [to-spec](plugins/pocock/skills/to-spec) | Turn the current conversation into a spec and publish it to the issue tracker — no interview, just synthesis (vendored from mattpocock/skills) |
+| [to-tickets](plugins/pocock/skills/to-tickets) | Decompose a plan into tracer-bullet tickets with blocking edges, published to the configured tracker (vendored from mattpocock/skills) |
 
 ### `grafana`
 
