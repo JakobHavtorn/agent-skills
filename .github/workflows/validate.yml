@@ -37,14 +37,12 @@ jobs:
               exit 1
             fi
 
-            # Check manifest name matches directory name
             manifest_name=$(python3 -c "import json; print(json.load(open('$manifest'))['name'])")
             if [ "$manifest_name" != "$plugin_name" ]; then
               echo "ERROR: Manifest name '$manifest_name' does not match directory '$plugin_name'"
               exit 1
             fi
 
-            # Check $schema is present and pinned to 1.0.0
             schema=$(python3 -c "import json; print(json.load(open('$manifest')).get('\$schema',''))")
             if [ -z "$schema" ]; then
               echo "ERROR: Missing \$schema in plugins/$plugin_name/plugin.json"
@@ -61,7 +59,6 @@ jobs:
       # ── 3. Layout checks: skill-name uniqueness ──
       - name: Check skill name uniqueness
         run: |
-          # Collect all skill directory names and check for duplicates
           names=$(find plugins -mindepth 4 -maxdepth 4 -name SKILL.md -exec dirname {} \; \
             | xargs -n1 basename | sort)
           duplicates=$(echo "$names" | uniq -d)
@@ -124,7 +121,6 @@ jobs:
             exit 1
           fi
 
-          # Reject committed data files
           found_files=$(find plugins -name '*.csv' -o -name '*.ofx' -o -name '*.qif' 2>/dev/null || true)
           if [ -n "$found_files" ]; then
             echo "ERROR: Data files (csv/ofx/qif) found in plugins/"
@@ -137,11 +133,9 @@ jobs:
       # ── 7. Script lint: shellcheck + syntax check ──
       - name: Lint scripts
         run: |
-          # Shellcheck for shell scripts (hard fail)
           find plugins bin -name '*.sh' -exec shellcheck {} +
           shellcheck bin/setup
 
-          # Python syntax check (hard fail on syntax errors)
           python3 -m py_compile bin/skillctl bin/validate-skill
           find plugins -path '*/scripts/*.py' -exec python3 -m py_compile {} +
 
