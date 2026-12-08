@@ -284,6 +284,6 @@ Deliver:
 - `references/dynamic-calling.md` -- **Core reference**: Detection flows, decision trees, method fallbacks, runtime awareness, and multi-tool adaptation patterns with annotated examples from production skills
 - `references/writing-guide.md` -- Detailed instructions for writing SKILL.md sections, environment checks, defaults tables, output templates, and reference files
 - `references/architecture-patterns.md` -- Linear, Router, Methodology, Widget, and API Wrapper patterns with examples and anti-patterns
-- `references/frontmatter-guide.md` -- Complete YAML frontmatter field reference (name, description, platform, env vars, config, credentials)
+- `references/frontmatter-guide.md` -- Complete YAML frontmatter field reference (name, description, dependencies, platform, env vars, config, credentials)
 - `references/quality-rubric.md` -- 10-dimension scoring rubric with 1-10 scales, benchmark scores, and score interpretation
 - `references/skill-examples.md` -- Annotated excerpts from top skills showing why specific patterns work

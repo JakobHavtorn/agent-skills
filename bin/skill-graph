@@ -26,6 +26,16 @@ the inventory; those become dashed external nodes with dotted edges (today:
 adaptive-metrics, dpm-finder). The mention tiers only link inventory names,
 so a bare `use ripgrep` cannot invent an external skill.
 
+Frontmatter `depends-on:` (inline list) declares a skill's dependencies
+directly. For native skills it is authoritative for edge existence;
+`--check` fails when prose references a skill that is not declared, and
+prints intent-only entries (declared, no prose backing) as info. Vendored
+skills stay byte-identical to upstream and cannot carry the key, so their
+edges remain prose-derived and --check skips them. Declared edges keep
+their prose tier when prose also supports them; without prose support they
+render as solid "declare" edges. Unknown declared targets become external
+nodes, like prose-discovered externals.
+
 All patterns are case-sensitive. Capitalized product names in prose (Loki,
 PromQL, Pyroscope) never match the lowercase skill names. The name
 alternation is longest-first, so `prometheus` cannot shadow
@@ -48,6 +58,7 @@ Usage:
   skill-graph                          # scan the current directory
   skill-graph --root /path/to/repo     # scan another checkout
   skill-graph --out graph.mmd          # write to a file instead of stdout
+  skill-graph --check                  # validate depends-on frontmatter instead of rendering
 """
 
 from __future__ import annotations
@@ -60,8 +71,8 @@ from pathlib import Path
 
 INVOKE_WINDOW = 30  # chars after the phrase "Skill tool" that may hold quoted names
 KEBAB = r"[a-z][a-z0-9]*(?:-[a-z0-9]+)+"  # skill-shaped token: hyphen required
-TIER_RANK = {"invoke": 0, "reference": 1, "route": 2, "mention": 3}
-SOLID_TIERS = ("invoke", "reference", "route")
+TIER_RANK = {"invoke": 0, "reference": 1, "route": 2, "declare": 3, "mention": 4}
+SOLID_TIERS = ("invoke", "reference", "route", "declare")
 
 
 class SkillGraphError(Exception):
@@ -76,6 +87,7 @@ class Skill:
     plugin: str
     upstream: str  # repository (from vendored-from:) or "native"
     path: Path
+    declared: list[str]  # depends-on entries; native skills only, by policy
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -94,6 +106,15 @@ def parse_frontmatter(text: str) -> dict[str, str]:
         if m and m.group(1) not in fm:
             fm[m.group(1)] = m.group(2).strip().strip("\"'")
     return fm
+
+
+def parse_depends_on(fm: dict[str, str]) -> list[str]:
+    """Frontmatter depends-on entries as a list (inline list or single name)."""
+    raw = fm.get("depends-on", "").strip()
+    if not raw:
+        return []
+    entries = [e.strip().strip("\"'") for e in raw.strip("[]").split(",")]
+    return [e for e in entries if e]
 
 
 def repo_from_url(url: str) -> str:
@@ -119,6 +140,7 @@ def load_inventory(root: Path) -> list[Skill]:
                 plugin=path.parents[2].name,
                 upstream=upstream,
                 path=path,
+                declared=parse_depends_on(fm),
             )
         )
     names = [s.name for s in skills]
@@ -128,8 +150,8 @@ def load_inventory(root: Path) -> list[Skill]:
     return skills
 
 
-def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tuple[str, str], str], set[str]]:
-    """Return ({(source, target): strongest tier}, external target names).
+def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tuple[str, str], str], set[str]]:
+    """Return prose-derived ({(source, target): strongest tier}, external target names).
 
     `texts` maps skill name to the full SKILL.md content, frontmatter included.
     """
@@ -184,6 +206,59 @@ def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tupl
     return edges, externals
 
 
+def extract_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dict[tuple[str, str], str], set[str]]:
+    """Return ({(source, target): strongest tier}, external target names).
+
+    Prose edges merged with frontmatter depends-on declarations. Declared
+    edges keep the prose tier when prose also supports them; without prose
+    support they are solid "declare" edges. Unknown declared targets become
+    external nodes, exactly like prose-discovered externals.
+    """
+    edges, externals = extract_prose_edges(skills, texts)
+    known = {s.name for s in skills}
+    for skill in skills:
+        for target in skill.declared:
+            if target == skill.name or not target:
+                continue
+            if target not in known:
+                if not re.fullmatch(KEBAB, target):
+                    continue  # not skill-shaped; check() reports it
+                externals.add(target)
+            key = (skill.name, target)
+            if key not in edges or TIER_RANK["declare"] < TIER_RANK[edges[key]]:
+                edges[key] = "declare"
+    return edges, externals
+
+
+def check(skills: list[Skill], texts: dict[str, str]) -> tuple[list[str], list[str]]:
+    """Validate native skills' depends-on against their prose.
+
+    Returns (problems, infos). A problem is a prose-referenced skill missing
+    from depends-on, or a declared entry that is neither an inventory name
+    nor skill-shaped. An info is a declared entry with no prose backing — an
+    intent declaration, allowed. Vendored skills carry no depends-on by
+    policy; their prose edges are authoritative and never checked.
+    """
+    prose, _externals = extract_prose_edges(skills, texts)
+    known = {s.name for s in skills}
+    problems: list[str] = []
+    infos: list[str] = []
+    for skill in skills:
+        if skill.upstream != "native":
+            continue
+        prose_targets = {target for (source, target) in prose if source == skill.name}
+        for target in sorted(prose_targets - set(skill.declared)):
+            problems.append(f"{skill.name}: prose references '{target}' but depends-on does not declare it")
+        for target in sorted(set(skill.declared) - prose_targets):
+            if target not in known and not re.fullmatch(KEBAB, target):
+                problems.append(f"{skill.name}: depends-on declares '{target}', which is not skill-shaped")
+            else:
+                infos.append(f"{skill.name}: depends-on declares '{target}' with no prose backing (intent)")
+    problems.sort()
+    infos.sort()
+    return problems, infos
+
+
 def render(skills: list[Skill], edges: dict[tuple[str, str], str], externals: set[str]) -> str:
     """Render the inventory, relations, and external nodes as a Mermaid flowchart."""
     lines = [
@@ -229,10 +304,27 @@ def main() -> None:
     )
     parser.add_argument("--root", help="Repository root to scan (default: current directory)")
     parser.add_argument("--out", help="Write the diagram to FILE instead of stdout")
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Validate native skills' depends-on against their prose instead of rendering",
+    )
     args = parser.parse_args()
 
+    root = Path(args.root) if args.root else Path.cwd()
     try:
-        diagram = build_diagram(Path(args.root) if args.root else Path.cwd())
+        if args.check:
+            skills = load_inventory(root)
+            texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
+            problems, infos = check(skills, texts)
+            for line in infos:
+                print(f"info: {line}", file=sys.stderr)
+            for line in problems:
+                print(f"error: {line}", file=sys.stderr)
+            if problems:
+                sys.exit(1)
+            return
+        diagram = build_diagram(root)
     except SkillGraphError as e:
         print(f"error: {e}", file=sys.stderr)
         sys.exit(1)

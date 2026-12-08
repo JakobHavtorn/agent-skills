@@ -33,6 +33,7 @@ def _load_skill_graph():
 skill_graph = _load_skill_graph()
 
 extract_edges = skill_graph.extract_edges
+check = skill_graph.check
 load_inventory = skill_graph.load_inventory
 render = skill_graph.render
 
@@ -42,11 +43,15 @@ render = skill_graph.render
 # ---------------------------------------------------------------------------
 
 
-def _write_skill(root: Path, name: str, body: str, vendored_from: str | None = None) -> Path:
+def _write_skill(
+    root: Path, name: str, body: str, vendored_from: str | None = None, depends_on: list[str] | None = None
+) -> Path:
     """Write one SKILL.md into a synthetic repo tree; return its path."""
     skill_dir = root / "plugins" / "demo" / "skills" / name
     skill_dir.mkdir(parents=True, exist_ok=True)
     fm = f"---\nname: {name}\ndescription: fixture\n"
+    if depends_on:
+        fm += f"depends-on: [{', '.join(depends_on)}]\n"
     if vendored_from:
         fm += f"metadata:\n  vendored-from: {vendored_from}\n"
     path = skill_dir / "SKILL.md"
@@ -125,6 +130,44 @@ def test_render_on_fixture(tmp_path=None):
     assert "class helper-tool external" in diagram
 
 
+def test_declared_edges_and_check(tmp_path=None):
+    """Frontmatter depends-on declares edges; check() validates native skills."""
+    root = Path(tmp_path) if tmp_path else Path(tempfile.mkdtemp())
+    _write_skill(root, "alpha", "Baseline skill.\n")
+    _write_skill(root, "zeta", "No prose references at all.\n", depends_on=["alpha", "made-up-tool"])
+    _write_skill(root, "eta", 'Call the Skill tool with "alpha".\n', depends_on=["alpha"])
+    _write_skill(root, "theta", "Mechanics live in the `alpha` skill.\n")  # undeclared prose edge
+    _write_skill(root, "iota", "Nothing here.\n", depends_on=["NotASkill"])  # not skill-shaped
+    _write_skill(
+        root,
+        "vendor",
+        "If stuck, route to alpha.\n",
+        vendored_from="https://github.com/example/upstream/tree/abc123/skills/vendor",
+    )
+    skills = load_inventory(root)
+    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
+
+    edges, externals = extract_edges(skills, texts)
+    assert edges[("zeta", "alpha")] == "declare"  # declared, no prose backing
+    assert edges[("zeta", "made-up-tool")] == "declare"  # declared external
+    assert edges[("eta", "alpha")] == "invoke"  # prose tier beats declare
+    assert edges[("theta", "alpha")] == "reference"  # prose edge without declaration
+    assert edges[("vendor", "alpha")] == "route"  # vendored prose still extracts
+    assert ("iota", "NotASkill") not in edges  # not skill-shaped, not rendered
+    assert "made-up-tool" in externals
+
+    problems, infos = check(skills, texts)
+    assert problems == [
+        "iota: depends-on declares 'NotASkill', which is not skill-shaped",
+        "theta: prose references 'alpha' but depends-on does not declare it",
+    ]
+    assert infos == [
+        "zeta: depends-on declares 'alpha' with no prose backing (intent)",
+        "zeta: depends-on declares 'made-up-tool' with no prose backing (intent)",
+    ]
+    # vendored 'vendor' prose edge is not checked (no depends-on by policy)
+
+
 # ---------------------------------------------------------------------------
 # Golden test — the real repository
 # ---------------------------------------------------------------------------
@@ -193,6 +236,15 @@ def test_golden_render_smoke():
     assert "  prometheus-label-strategy -.-> adaptive-metrics" in diagram
     assert "  prometheus-cardinality-troubleshooter --> prometheus-label-strategy" in diagram
     assert "class adaptive-metrics,dpm-finder external" in diagram
+
+
+def test_golden_check_clean():
+    """Every native prose edge is declared in depends-on; no intent-only entries."""
+    skills = load_inventory(REPO_ROOT)
+    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
+    problems, infos = check(skills, texts)
+    assert problems == [], f"undeclared prose edges: {problems}"
+    assert infos == [], f"unexpected intent-only declarations: {infos}"
 
 
 # ---------------------------------------------------------------------------

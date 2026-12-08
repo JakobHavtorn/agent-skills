@@ -21,6 +21,7 @@ plugins/<plugin>/skills/<skill>/assets/      # templates, lookup tables
 plugins/<plugin>/skills/<skill>/agents/     # per-skill sub-agent definitions (e.g. openai.yaml)
 bin/skillctl                          # install / link / test / doctor
 bin/validate-skill                    # spec validation wrapper
+bin/skill-graph                       # render the skill relation diagram (mermaid)
 bin/setup                              # convenience wrapper for skillctl link
 global/AGENTS.md                      # shared context file — symlinked into harnesses by skillctl link
 agents/title.md                       # standalone agent specs — symlinked into harnesses by skillctl link
