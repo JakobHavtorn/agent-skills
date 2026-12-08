@@ -21,7 +21,7 @@ SPEC_FIELDS = {"allowed-tools", "compatibility", "description", "license", "meta
 # Harness-extension fields exempt from spec validation, kept verbatim in the
 # skill. Add fields here only when a harness defines them and reads them at
 # runtime — their semantics are the harness's, not ours to validate.
-HARNESS_EXTENSIONS = {"disable-model-invocation"}
+HARNESS_EXTENSIONS = {"argument-hint", "disable-model-invocation"}
 
 FRONTMATTER_RE = re.compile(r"^---\n(.*?)\n---\n", re.S)
 
