@@ -3,15 +3,19 @@
 
 Runnable standalone (``python3 tests/test_skill_graph.py``) or via pytest.
 
-Two layers:
+Three layers:
 
-1. Unit tests on a small synthetic fixture tree covering every edge tier,
-   external discovery, self-mention exclusion, and longest-first alternation.
-2. A golden test running the extractor over the real repository, pinning
-   the exact edge set (and strongest tier per edge) so pattern changes that
-   add or drop relations fail loudly.
+1. Unit tests on a synthetic fixture tree: prose extraction (the --check
+   validator's engine) covering every tier, external discovery,
+   self-mention exclusion, and longest-first alternation.
+2. Metadata tests: rendering from declared metadata only (frontmatter for
+   native skills, plugin.json dependencies for vendored), and the check()
+   rules that keep declared metadata honest against prose and policy.
+3. Golden tests over the real repository, pinning the exact edge set so
+   metadata or pattern changes that add or drop relations fail loudly.
 """
 
+import json
 import sys
 import tempfile
 import types
@@ -19,6 +23,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILL_GRAPH_PATH = REPO_ROOT / "bin" / "skill-graph"
+
+UPSTREAM = "https://github.com/example/upstream/tree/abc123/skills"
 
 
 def _load_skill_graph():
@@ -33,8 +39,10 @@ def _load_skill_graph():
 skill_graph = _load_skill_graph()
 
 extract_edges = skill_graph.extract_edges
+extract_prose_edges = skill_graph.extract_prose_edges
 check = skill_graph.check
 load_inventory = skill_graph.load_inventory
+load_manifests = skill_graph.load_manifests
 render = skill_graph.render
 
 
@@ -59,8 +67,19 @@ def _write_skill(
     return path
 
 
+def _write_manifest(root: Path, dependencies: dict, plugin: str = "demo") -> None:
+    """Write a plugin.json with a dependencies map into the fixture tree."""
+    manifest = root / "plugins" / plugin / "plugin.json"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text(json.dumps({"name": plugin, "dependencies": dependencies}, indent=2) + "\n", encoding="utf-8")
+
+
+def _texts(skills: list) -> dict[str, str]:
+    return {s.name: s.path.read_text(encoding="utf-8") for s in skills}
+
+
 def _fixture_repo(root: Path) -> list:
-    """Build a synthetic repo covering every tier plus one external target.
+    """Build a synthetic repo covering every prose tier plus one external target.
 
     - alpha:   invoke, twice in one window ("beta" and "gamma")
     - beta:    reference ("the `gamma` skill"); "properties" must not hit pr
@@ -81,21 +100,15 @@ def _fixture_repo(root: Path) -> list:
     _write_skill(root, "delta", "For setup use alpha, then use open-pr. Datasource type `epsilon` is a label.\n")
     _write_skill(root, "epsilon", "Write the spec; the argument `beta` takes is the plan path.\n")
     _write_skill(root, "pr", "Draft the pull request body.\n")
-    _write_skill(
-        root,
-        "open-pr",
-        "Open the pull request.\n",
-        vendored_from="https://github.com/example/upstream/tree/abc123/skills/open-pr",
-    )
+    _write_skill(root, "open-pr", "Open the pull request.\n", vendored_from=f"{UPSTREAM}/open-pr")
     return load_inventory(root)
 
 
-def test_extract_edges_on_fixture(tmp_path=None):
-    """Each tier, external discovery, self-exclusion, and alternation order."""
+def test_extract_prose_edges_on_fixture(tmp_path=None):
+    """Each prose tier, external discovery, self-exclusion, alternation order."""
     root = Path(tmp_path) if tmp_path else Path(tempfile.mkdtemp())
     skills = _fixture_repo(root)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    edges, externals = extract_edges(skills, texts)
+    edges, externals = extract_prose_edges(skills, _texts(skills))
 
     assert edges == {
         ("alpha", "beta"): "invoke",  # quoted name within 30 chars of "Skill tool"
@@ -112,92 +125,106 @@ def test_extract_edges_on_fixture(tmp_path=None):
     assert ("delta", "epsilon") not in edges  # "type `epsilon`" is a label
 
 
-def test_render_on_fixture(tmp_path=None):
-    """Rendered output groups nodes per plugin and styles externals."""
-    root = Path(tmp_path) if tmp_path else Path(tempfile.mkdtemp())
-    skills = _fixture_repo(root)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    edges, externals = extract_edges(skills, texts)
-    diagram = render(skills, edges, externals)
-
-    assert diagram.startswith("%%{init: {'flowchart': {'curve': 'step'}}}%%\nflowchart LR\n")
-    assert 'subgraph demo["demo (vendored from github.com/example/upstream)"]' in diagram
-    assert "  alpha --> beta" in diagram  # invoke: solid
-    assert "  delta -.-> alpha" in diagram  # mention: dotted
-    assert "  gamma -.-> helper-tool" in diagram  # edges to externals are dotted
-    assert "  helper-tool" in diagram  # external node is declared
-    assert "classDef external" in diagram
-    assert "class helper-tool external" in diagram
-
-
-def test_declared_edges_and_check(tmp_path=None):
-    """Frontmatter depends-on declares edges; check() validates native skills."""
+def test_render_from_declared_metadata(tmp_path=None):
+    """Rendering reads declared metadata only: frontmatter for native, manifest for vendored."""
     root = Path(tmp_path) if tmp_path else Path(tempfile.mkdtemp())
     _write_skill(root, "alpha", "Baseline skill.\n")
-    _write_skill(root, "zeta", "No prose references at all.\n", depends_on=["alpha", "made-up-tool"])
-    _write_skill(root, "eta", 'Call the Skill tool with "alpha".\n', depends_on=["alpha"])
-    _write_skill(root, "theta", "Mechanics live in the `alpha` skill.\n")  # undeclared prose edge
-    _write_skill(root, "iota", "Nothing here.\n", depends_on=["NotASkill"])  # not skill-shaped
-    _write_skill(
-        root,
-        "vendor",
-        "If stuck, route to alpha.\n",
-        vendored_from="https://github.com/example/upstream/tree/abc123/skills/vendor",
-    )
+    _write_skill(root, "zeta", "No prose at all.\n", depends_on=["alpha", "made-up-tool"])
+    _write_skill(root, "vendor", "No prose either.\n", vendored_from=f"{UPSTREAM}/vendor")
+    _write_manifest(root, {"vendor": ["alpha"]})
     skills = load_inventory(root)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
 
-    edges, externals = extract_edges(skills, texts)
-    assert edges[("zeta", "alpha")] == "declare"  # declared, no prose backing
-    assert edges[("zeta", "made-up-tool")] == "declare"  # declared external
-    assert edges[("eta", "alpha")] == "invoke"  # prose tier beats declare
-    assert edges[("theta", "alpha")] == "reference"  # prose edge without declaration
-    assert edges[("vendor", "alpha")] == "route"  # vendored prose still extracts
-    assert ("iota", "NotASkill") not in edges  # not skill-shaped, not rendered
-    assert "made-up-tool" in externals
+    edges, externals = extract_edges(skills)
+    diagram = render(skills, edges, externals)
 
-    problems, infos = check(skills, texts)
+    assert edges == {("vendor", "alpha"), ("zeta", "alpha"), ("zeta", "made-up-tool")}
+    assert externals == {"made-up-tool"}
+    assert diagram.startswith("%%{init: {'flowchart': {'curve': 'step'}}}%%\nflowchart LR\n")
+    assert 'subgraph demo["demo (vendored from github.com/example/upstream)"]' in diagram
+    assert "  zeta --> alpha" in diagram  # declared internal: solid
+    assert "  vendor --> alpha" in diagram  # manifest-declared: solid
+    assert "  zeta -.-> made-up-tool" in diagram  # external: dotted
+    assert "  made-up-tool" in diagram
+    assert "class made-up-tool external" in diagram
+
+
+def test_check_validates_metadata_against_prose(tmp_path=None):
+    """check() catches drift and policy violations across both declaration sources."""
+    root = Path(tmp_path) if tmp_path else Path(tempfile.mkdtemp())
+    _write_skill(root, "alpha", "Baseline skill.\n")
+    _write_skill(root, "eta", 'Call the Skill tool with "alpha".\n', depends_on=["alpha"])  # clean
+    _write_skill(root, "theta", "Mechanics live in the `alpha` skill.\n")  # prose, undeclared
+    _write_skill(root, "iota", "Nothing here.\n", depends_on=["NotASkill"])  # not skill-shaped
+    _write_skill(root, "zeta", "No prose.\n", depends_on=["alpha"])  # intent-only
+    _write_skill(root, "mu", "Baseline.\n")  # native, declared in manifest instead
+    _write_skill(root, "vendor", "If stuck, route to alpha.\n", vendored_from=f"{UPSTREAM}/vendor")
+    _write_skill(root, "drift", "If stuck, route to alpha.\n", vendored_from=f"{UPSTREAM}/drift")
+    _write_skill(
+        root, "frontmatter-vendor", "No prose.\n", vendored_from=f"{UPSTREAM}/frontmatter-vendor", depends_on=["alpha"]
+    )
+    _write_manifest(root, {"vendor": ["alpha"], "mu": ["alpha"], "ghost": ["alpha"]})
+    skills = load_inventory(root)
+
+    edges, externals = extract_edges(skills)
+    assert edges == {
+        ("eta", "alpha"),
+        ("frontmatter-vendor", "alpha"),
+        ("mu", "alpha"),
+        ("vendor", "alpha"),
+        ("zeta", "alpha"),
+    }
+    assert externals == set()
+    assert ("theta", "alpha") not in edges  # prose-only relations never render
+    assert ("drift", "alpha") not in edges  # undeclared vendored prose never renders
+
+    problems, infos = check(skills, _texts(skills), load_manifests(root))
     assert problems == [
-        "iota: depends-on declares 'NotASkill', which is not skill-shaped",
+        "demo/plugin.json: dependencies key 'ghost' names no skill in plugin 'demo'",
+        "drift: prose references 'alpha' but plugin.json dependencies does not declare it",
+        "frontmatter-vendor: vendored skill carries depends-on frontmatter; declare it in plugin.json dependencies",
+        "iota: declares 'NotASkill', which is not skill-shaped",
+        "mu: native skill declared in plugin.json dependencies; use depends-on frontmatter",
         "theta: prose references 'alpha' but depends-on does not declare it",
     ]
     assert infos == [
-        "zeta: depends-on declares 'alpha' with no prose backing (intent)",
-        "zeta: depends-on declares 'made-up-tool' with no prose backing (intent)",
+        "frontmatter-vendor: declares 'alpha' with no prose backing (intent)",
+        "mu: declares 'alpha' with no prose backing (intent)",
+        "zeta: declares 'alpha' with no prose backing (intent)",
     ]
-    # vendored 'vendor' prose edge is not checked (no depends-on by policy)
 
 
 # ---------------------------------------------------------------------------
 # Golden test — the real repository
 # ---------------------------------------------------------------------------
 
-# The exact edge set skill-graph must produce for this repository. External
-# targets (adaptive-metrics, dpm-finder) are not vendored here; they are
-# referenced by the prometheus skills and render as dashed external nodes.
+# The exact edge set skill-graph must produce for this repository, from
+# declared metadata only: native frontmatter depends-on plus vendored
+# plugin.json dependencies. External targets (adaptive-metrics, dpm-finder)
+# are not vendored here; they are declared by the prometheus skills and
+# render as dashed external nodes.
 GOLDEN_EDGES = {
-    ("grill-me", "grilling"): "invoke",
-    ("grill-with-docs", "domain-modeling"): "invoke",
-    ("grill-with-docs", "grilling"): "invoke",
-    ("implement", "code-review"): "invoke",
-    ("implement", "tdd"): "invoke",
-    ("improve-codebase-architecture", "codebase-design"): "invoke",
-    ("improve-codebase-architecture", "domain-modeling"): "invoke",
-    ("improve-codebase-architecture", "grilling"): "invoke",
-    ("incident-trace", "synapse"): "invoke",
-    ("tdd", "codebase-design"): "invoke",
-    ("find-skills", "skill-creator"): "reference",
-    ("prioritize-tasks", "linear-ticket"): "reference",
-    ("tdd", "code-review"): "reference",
-    ("to-tickets", "linear-ticket"): "reference",
-    ("prometheus-cardinality-troubleshooter", "prometheus-label-strategy"): "route",
-    ("prometheus-label-strategy", "prometheus-cardinality-troubleshooter"): "route",
-    ("performance-rca", "profilecli-insights"): "mention",
-    ("performance-rca", "pyroscope"): "mention",
-    ("to-spec", "to-tickets"): "mention",
-    ("prometheus-label-strategy", "adaptive-metrics"): "reference",
-    ("prometheus-cardinality-troubleshooter", "adaptive-metrics"): "route",
-    ("prometheus-cardinality-troubleshooter", "dpm-finder"): "route",
+    ("find-skills", "skill-creator"),
+    ("grill-me", "grilling"),
+    ("grill-with-docs", "domain-modeling"),
+    ("grill-with-docs", "grilling"),
+    ("implement", "code-review"),
+    ("implement", "tdd"),
+    ("improve-codebase-architecture", "codebase-design"),
+    ("improve-codebase-architecture", "domain-modeling"),
+    ("improve-codebase-architecture", "grilling"),
+    ("incident-trace", "synapse"),
+    ("performance-rca", "profilecli-insights"),
+    ("performance-rca", "pyroscope"),
+    ("prioritize-tasks", "linear-ticket"),
+    ("prometheus-cardinality-troubleshooter", "adaptive-metrics"),
+    ("prometheus-cardinality-troubleshooter", "dpm-finder"),
+    ("prometheus-cardinality-troubleshooter", "prometheus-label-strategy"),
+    ("prometheus-label-strategy", "adaptive-metrics"),
+    ("prometheus-label-strategy", "prometheus-cardinality-troubleshooter"),
+    ("tdd", "code-review"),
+    ("tdd", "codebase-design"),
+    ("to-spec", "to-tickets"),
+    ("to-tickets", "linear-ticket"),
 }
 GOLDEN_EXTERNALS = {"adaptive-metrics", "dpm-finder"}
 
@@ -205,29 +232,19 @@ GOLDEN_EXTERNALS = {"adaptive-metrics", "dpm-finder"}
 def test_golden_edge_set():
     """The real repo yields exactly the pinned edge set — no more, no fewer."""
     skills = load_inventory(REPO_ROOT)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    edges, externals = extract_edges(skills, texts)
+    edges, externals = extract_edges(skills)
 
-    missing = sorted(set(GOLDEN_EDGES) - set(edges))
-    extra = sorted(set(edges) - set(GOLDEN_EDGES))
+    missing = sorted(GOLDEN_EDGES - edges)
+    extra = sorted(edges - GOLDEN_EDGES)
     assert not missing, f"missing edges: {missing}"
     assert not extra, f"extra edges: {extra}"
     assert externals == GOLDEN_EXTERNALS, f"unexpected externals: {sorted(externals)}"
-
-    tier_diff = {
-        pair: (GOLDEN_EDGES[pair], edges[pair])
-        for pair in set(GOLDEN_EDGES) & set(edges)
-        if GOLDEN_EDGES[pair] != edges[pair]
-    }
-    assert not tier_diff, f"tier mismatches: {tier_diff}"
-    assert edges == GOLDEN_EDGES
 
 
 def test_golden_render_smoke():
     """The rendered diagram keeps its header, plugin titles, and external styling."""
     skills = load_inventory(REPO_ROOT)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    edges, externals = extract_edges(skills, texts)
+    edges, externals = extract_edges(skills)
     diagram = render(skills, edges, externals)
 
     assert diagram.startswith("%%{init: {'flowchart': {'curve': 'step'}}}%%\nflowchart LR\n")
@@ -239,11 +256,11 @@ def test_golden_render_smoke():
 
 
 def test_golden_check_clean():
-    """Every native prose edge is declared in depends-on; no intent-only entries."""
-    skills = load_inventory(REPO_ROOT)
-    texts = {s.name: s.path.read_text(encoding="utf-8") for s in skills}
-    problems, infos = check(skills, texts)
-    assert problems == [], f"undeclared prose edges: {problems}"
+    """Declared metadata covers every prose relation and breaks no policy rule."""
+    manifests = load_manifests(REPO_ROOT)
+    skills = load_inventory(REPO_ROOT, manifests)
+    problems, infos = check(skills, _texts(skills), manifests)
+    assert problems == [], f"undeclared prose relations: {problems}"
     assert infos == [], f"unexpected intent-only declarations: {infos}"
 
 
