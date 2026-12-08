@@ -334,7 +334,7 @@ def link_user_invoked_commands(
             if not is_user_invoked(skill_dir):
                 continue
             if not (skills_target / skill_dir.name).exists():
-                continue  # skill is not linked; no wrapper for it
+                continue
             target = commands_dir / f"{skill_dir.name}.md"
             description = get_frontmatter_field(skill_dir, "description")
             content = render_command_wrapper(skill_dir.name, description)
@@ -423,8 +423,6 @@ def cmd_link(args):
                 print(f"  EXISTS {skill_dir.name} (already linked)")
                 exists += 1
 
-    # Write /command wrappers for user-invoked skills (harnesses that map
-    # them to /commands; currently opencode).
     commands_dir = get_commands_dir(args.agent, args.scope)
     commands_written = commands_removed = 0
     if commands_dir is not None:
@@ -437,7 +435,6 @@ def cmd_link(args):
             summary += f", {commands_removed} stale commands removed"
     print(f"\nDone: {summary}")
 
-    # Link the shared context file (user scope only).
     if args.scope == "user" and CONTEXT_FILE.exists():
         result = link_context_file(args.agent, args.scope, copy=args.copy, force=args.force)
         ctx_dir = getattr(HARNESS_PATHS[args.agent], args.scope).context
@@ -450,7 +447,6 @@ def cmd_link(args):
         else:
             print(f"  SKIP {CONTEXT_TARGET_NAME} (see warnings above)", file=sys.stderr)
 
-    # Link the agents/ directory (user scope only).
     if args.scope == "user" and AGENTS_DIR.is_dir():
         result = link_agents_dir(args.agent, copy=args.copy, force=args.force)
         agents_dir = getattr(HARNESS_PATHS[args.agent], "user").context / "agents"
@@ -482,7 +478,6 @@ def cmd_unlink(args):
             else:
                 print(f"  ABSENT {skill_dir.name}")
 
-    # Remove skillctl-generated /command wrappers for the unlinked skills.
     commands_dir = get_commands_dir(args.agent, args.scope)
     commands_removed = 0
     if commands_dir is not None:
@@ -493,7 +488,6 @@ def cmd_unlink(args):
         summary += f", {commands_removed} commands removed"
     print(f"\nDone: {summary}")
 
-    # Unlink the shared context file (user scope only).
     if args.scope == "user":
         if unlink_context_file(args.agent, args.scope):
             print(f"  REMOVED {CONTEXT_TARGET_NAME}")
@@ -529,13 +523,11 @@ def cmd_doctor(args):
                     else:
                         print(f"  {entry.name} -> {resolved}  [BROKEN]")
                 elif entry.is_dir():
-                    # Could be a copy or an orphan
                     has_skill = (entry / "SKILL.md").exists()
                     tag = "copy" if has_skill else "orphan"
                     print(f"  {entry.name}  [{tag}]")
                 else:
                     print(f"  {entry.name}  [unknown]")
-    # Report context file link status.
     if CONTEXT_FILE.exists():
         print(f"=== Context file: {CONTEXT_FILE.relative_to(REPO_ROOT)} ===")
         for agent in HARNESS_PATHS:
@@ -550,7 +542,6 @@ def cmd_doctor(args):
             else:
                 print(f"  {agent:<10} {link_path}  [absent]")
         print()
-    # Report agents/ directory link status.
     if AGENTS_DIR.is_dir():
         print(f"=== Agent specs: {AGENTS_DIR.relative_to(REPO_ROOT)} ===")
         for agent in HARNESS_PATHS:
@@ -565,7 +556,6 @@ def cmd_doctor(args):
                 print(f"  {agent:<10} {link_path}  [absent]")
         print()
 
-    # Report managed /command wrappers.
     for agent, harness in HARNESS_PATHS.items():
         for scope_name in ("user", "project"):
             commands_dir = getattr(harness, scope_name).commands
@@ -663,8 +653,6 @@ def cmd_prune(args):
         else:
             print(f"  KEEP {entry.name} (stray: {detail})")
 
-    # Managed /command wrappers (harnesses that map user-invoked skills to
-    # /commands). Only files carrying the skillctl marker are managed.
     commands_dir = get_commands_dir(args.agent, args.scope)
     commands_kept = 0
     commands_seen = False
@@ -1640,7 +1628,7 @@ def _sync_source(source: SourceConfig, token: str | None, dry_run: bool):
 
         for skill_dir, pin in pins:
             if pin["commit"] == head:
-                continue  # nothing drifted; no fetch of the old tree needed
+                continue
             old_root = old_roots.get(pin["commit"])
             if old_root is None:
                 old_root = fetch_upstream_tree(
@@ -1836,7 +1824,6 @@ def main():
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
-    # link
     p_link = sub.add_parser("link", help="Symlink a plugin's skills into a harness directory")
     p_link.add_argument("--plugin", help="Plugin name (coding, pm). Omit to link all plugins.")
     p_link.add_argument("--agent", required=True, help="Harness name (claude, codex, opencode, cursor, omp, pi)")
@@ -1845,18 +1832,15 @@ def main():
     p_link.add_argument("--force", action="store_true", help="Overwrite existing targets (symlinks or copies)")
     p_link.set_defaults(func=cmd_link)
 
-    # unlink
     p_unlink = sub.add_parser("unlink", help="Remove a plugin's skill symlinks from a harness directory")
     p_unlink.add_argument("--plugin", help="Plugin name. Omit to unlink all plugins.")
     p_unlink.add_argument("--agent", required=True, help="Harness name")
     p_unlink.add_argument("--scope", choices=["user", "project"], default="user", help="User or project scope")
     p_unlink.set_defaults(func=cmd_unlink)
 
-    # doctor
     p_doctor = sub.add_parser("doctor", help="Report linked skills, orphans, and broken links")
     p_doctor.set_defaults(func=cmd_doctor)
 
-    # prune
     p_prune = sub.add_parser("prune", help="Remove dangling links to deleted skills (dry run unless --apply)")
     p_prune.add_argument("--agent", required=True, help="Harness name (claude, codex, opencode, cursor, omp, pi)")
     p_prune.add_argument("--scope", choices=["user", "project"], default="user", help="User or project scope")
@@ -1866,15 +1850,12 @@ def main():
     )
     p_prune.set_defaults(func=cmd_prune)
 
-    # list
     p_list = sub.add_parser("list", help="List all plugins and their skills")
     p_list.set_defaults(func=cmd_list)
 
-    # list-agents
     p_list_agents = sub.add_parser("list-agents", help="Print supported agent names, one per line")
     p_list_agents.set_defaults(func=cmd_list_agents)
 
-    # test
     p_test = sub.add_parser("test", help="Run trigger detection tests for skills")
     p_test.add_argument("--skill", help="Test a single skill (by test directory name)")
     p_test.add_argument(
@@ -1888,14 +1869,12 @@ def main():
     p_test.add_argument("--jobs", "-j", type=int, default=8, help="Number of parallel LLM calls (default: 8)")
     p_test.set_defaults(func=cmd_test)
 
-    # sync
     p_sync = sub.add_parser("sync", help="Update vendored skills from tracked upstream sources")
     p_sync.add_argument("--plugin", help="Only sync this plugin's sources (default: all)")
     p_sync.add_argument("--dry-run", action="store_true", help="Report planned updates without writing files")
     p_sync.add_argument("--pr", action="store_true", help="Commit, push, and open a PR when updates apply")
     p_sync.set_defaults(func=cmd_sync)
 
-    # help
     p_help = sub.add_parser("help", help="Show detailed help with examples")
     p_help.set_defaults(func=cmd_help)
 

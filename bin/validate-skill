@@ -17,7 +17,6 @@ import tempfile
 
 import yaml
 
-# Fields the spec validator allows.
 SPEC_FIELDS = {"allowed-tools", "compatibility", "description", "license", "metadata", "name"}
 # Harness-extension fields exempt from spec validation, kept verbatim in the
 # skill. Add fields here only when a harness defines them and reads them at
@@ -40,14 +39,12 @@ def main():
 
     extra = get_unexpected_fields(frontmatter)
     if not extra:
-        # Spec-legal frontmatter: validate the skill as-is.
         sys.exit(run_skills_ref_validate(str(skill_dir)))
 
     illegal = [k for k in extra if k not in HARNESS_EXTENSIONS]
     if illegal:
         sys.exit(f"Validation failed for {skill_dir}:\n  - Unexpected fields in frontmatter: {', '.join(illegal)}")
 
-    # Only whitelisted harness extensions: validate a stripped copy.
     validate_stripped_copy(text, frontmatter, strip_harness_extensions(lines), skill_dir)
 
 

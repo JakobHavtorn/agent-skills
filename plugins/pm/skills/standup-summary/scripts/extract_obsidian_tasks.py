@@ -24,7 +24,6 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-# Tasks plugin emoji metadata
 DUE_DATE_RE = re.compile(r"📅\s*(\d{4}-\d{2}-\d{2})")
 START_DATE_RE = re.compile(r"🛫\s*(\d{4}-\d{2}-\d{2})")
 SCHEDULED_RE = re.compile(r"⏳\s*(\d{4}-\d{2}-\d{2})")
@@ -34,10 +33,8 @@ RECURRENCE_RE = re.compile(r"🔁\s+(.+?)(?:\s+📅|\s+🛫|\s+⏳|\s+✅|\s+➕
 
 PRIORITY_EMOJI = {"⏫": "high", "🔼": "medium", "🔽": "low"}
 
-# Directories to skip during vault scan
 SKIP_DIRS = {".obsidian", ".trash", "templates", "node_modules", ".git"}
 
-# Task line patterns
 TASK_OPEN_RE = re.compile(r"^(\s*)- \[ \]\s+(.+)$")
 TASK_DONE_RE = re.compile(r"^(\s*)- \[x\]\s+(.+)$", re.IGNORECASE)
 
@@ -52,7 +49,6 @@ def parse_task_line(line: str) -> dict | None:
     raw = m.group(2)
     is_done = bool(TASK_DONE_RE.match(line))
 
-    # Extract metadata
     due = DUE_DATE_RE.search(raw)
     done = DONE_DATE_RE.search(raw)
     priority = None
@@ -62,7 +58,6 @@ def parse_task_line(line: str) -> dict | None:
             break
     recurrence = RECURRENCE_RE.search(raw)
 
-    # Clean text — strip all emoji metadata for display
     text = raw
     for pattern in [
         DUE_DATE_RE,
@@ -98,7 +93,6 @@ def scan_vault(vault_path: str, include_completed: bool = False) -> list[dict]:
     tasks: list[dict] = []
 
     for md_file in vault.rglob("*.md"):
-        # Skip excluded directories
         if any(part in SKIP_DIRS for part in md_file.parts):
             continue
         # Skip the Task dashboard itself — it's a query view, not a task source
@@ -151,7 +145,6 @@ def main() -> int:
 
     tasks = scan_vault(args.vault_path, args.include_completed)
 
-    # Sort by due date (overdue/dated first), then undated
     def sort_key(t: dict) -> tuple:
         if t["due"]:
             return (0, t["due"])
@@ -159,7 +152,6 @@ def main() -> int:
 
     tasks.sort(key=sort_key)
 
-    # Group by file for readability
     by_file: dict[str, list[dict]] = defaultdict(list)
     for t in tasks:
         by_file[t["file"]].append(t)
