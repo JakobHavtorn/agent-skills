@@ -43,6 +43,7 @@ check = skill_graph.check
 load_inventory = skill_graph.load_inventory
 load_manifests = skill_graph.load_manifests
 render = skill_graph.render
+build_markdown = skill_graph.build_markdown
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +254,14 @@ def test_golden_check_clean():
     problems, infos = check(skills, _texts(skills), manifests)
     assert problems == [], f"undeclared prose relations: {problems}"
     assert infos == [], f"unexpected intent-only declarations: {infos}"
+
+
+def test_golden_committed_diagram_current():
+    """docs/skill-graph.md matches the rendered graph; regenerate when it drifts."""
+    committed = (REPO_ROOT / "docs" / "skill-graph.md").read_text(encoding="utf-8")
+    assert committed == build_markdown(REPO_ROOT), (
+        "docs/skill-graph.md is stale — run: bin/skill-graph --markdown --out docs/skill-graph.md"
+    )
 
 
 # ---------------------------------------------------------------------------
