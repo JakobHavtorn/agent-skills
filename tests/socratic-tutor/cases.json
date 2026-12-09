@@ -1,0 +1,16 @@
+{
+  "should_trigger": [
+    "Teach me Rust ownership from the ground up",
+    "Tutor me on linear algebra, I want to actually master it",
+    "Quiz me on Kubernetes networking",
+    "Drill me on SQL window functions until I know them cold",
+    "Help me master German verb conjugations",
+    "Take me from beginner to mastery on category theory"
+  ],
+  "should_not_trigger": [
+    "What is a monad?",
+    "Explain how DNS resolution works",
+    "How do I use git rebase?",
+    "Quick question: what does the borrow checker do here?"
+  ]
+}

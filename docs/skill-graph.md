@@ -46,6 +46,10 @@ subgraph grafana["grafana (vendored from github.com/grafana/skills)"]
   tempo
 end
 
+subgraph learning["learning (vendored from github.com/janestreet/agent_skills)"]
+  socratic-tutor
+end
+
 subgraph pm["pm (native)"]
   prioritize-tasks
   speechrec-cycle-goals
