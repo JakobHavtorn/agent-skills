@@ -84,6 +84,7 @@ def _fixture_repo(root: Path) -> list:
                is a label, not a reference
     - epsilon: mention via article-noun backtick phrase
     - pr/open-pr: longest-first alternation (use open-pr must not hit pr)
+    - iota:    handoff-table rows — "engage `beta` skill" and "→ `epsilon`"
     """
     _write_skill(root, "alpha", 'Call the Skill tool twice, for "beta" and "gamma".\n')
     _write_skill(root, "beta", "Query mechanics live in the `gamma` skill; check the properties file first.\n")
@@ -96,6 +97,11 @@ def _fixture_repo(root: Path) -> list:
     _write_skill(root, "delta", "For setup use alpha, then use open-pr. Datasource type `epsilon` is a label.\n")
     _write_skill(root, "epsilon", "Write the spec; the argument `beta` takes is the plan path.\n")
     _write_skill(root, "pr", "Draft the pull request body.\n")
+    _write_skill(
+        root,
+        "iota",
+        'Route by question: "how" → engage `beta` skill; "what" → `epsilon`.\n',
+    )
     _write_skill(root, "open-pr", "Open the pull request.\n", vendored_from=f"{UPSTREAM}/open-pr")
     return load_inventory(root)
 
@@ -114,6 +120,8 @@ def test_extract_prose_edges_on_fixture(tmp_path=None):
         ("delta", "open-pr"): "mention",  # "use open-pr" — longest name wins
         ("epsilon", "beta"): "mention",  # "the argument `beta` takes"
         ("gamma", "helper-tool"): "route",  # "route to helper-tool" — external
+        ("iota", "beta"): "reference",  # "engage `beta` skill" — handoff table
+        ("iota", "epsilon"): "reference",  # "→ `epsilon`" — handoff table
     }
     assert externals == {"helper-tool"}
     assert ("beta", "pr") not in edges  # "properties" is not the pr skill
@@ -211,10 +219,16 @@ GOLDEN_EDGES = {
     ("prioritize-tasks", "linear-ticket"),
     ("prioritize-tasks", "obsidian-notes"),
     ("prometheus-cardinality-troubleshooter", "adaptive-metrics"),
+    ("prometheus-cardinality-troubleshooter", "alloy"),
     ("prometheus-cardinality-troubleshooter", "dpm-finder"),
+    ("prometheus-cardinality-troubleshooter", "loki-label-analyzer"),
     ("prometheus-cardinality-troubleshooter", "prometheus-label-strategy"),
+    ("prometheus-cardinality-troubleshooter", "promql"),
     ("prometheus-label-strategy", "adaptive-metrics"),
+    ("prometheus-label-strategy", "alloy"),
+    ("prometheus-label-strategy", "dpm-finder"),
     ("prometheus-label-strategy", "prometheus-cardinality-troubleshooter"),
+    ("prometheus-label-strategy", "promql"),
     ("standup-summary", "obsidian-notes"),
     ("tdd", "code-review"),
     ("tdd", "codebase-design"),

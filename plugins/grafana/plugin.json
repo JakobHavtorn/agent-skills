@@ -5,12 +5,18 @@
     "performance-rca": ["profilecli-insights", "pyroscope"],
     "prometheus-cardinality-troubleshooter": [
       "adaptive-metrics",
+      "alloy",
       "dpm-finder",
-      "prometheus-label-strategy"
+      "loki-label-analyzer",
+      "prometheus-label-strategy",
+      "promql"
     ],
     "prometheus-label-strategy": [
       "adaptive-metrics",
-      "prometheus-cardinality-troubleshooter"
+      "alloy",
+      "dpm-finder",
+      "prometheus-cardinality-troubleshooter",
+      "promql"
     ]
   },
   "sources": [
