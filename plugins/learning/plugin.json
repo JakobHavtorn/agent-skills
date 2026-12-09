@@ -1,0 +1,12 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "learning",
+  "sources": [
+    {
+      "repo": "janestreet/agent_skills",
+      "policy": "track",
+      "include": ["socratic-tutor"],
+      "license": "MIT"
+    }
+  ]
+}

@@ -152,6 +152,14 @@ Project management and team productivity skills.
 | [speechrec-weekly-update](plugins/pm/skills/speechrec-weekly-update) | Pre-read status update for the weekly Speech Recognition sync call |
 | [speechrec-cycle-goals](plugins/pm/skills/speechrec-cycle-goals) | Draft SR team cycle goals from Linear and Slack |
 
+### `learning`
+
+Learning and mastery skills — vendored from [janestreet/agent_skills](https://github.com/janestreet/agent_skills) at commit `45a7e47` (MIT).
+
+| Skill | Description |
+|---|---|
+| [socratic-tutor](plugins/learning/skills/socratic-tutor) | Socratic tutoring to mastery — diagnostic placement, a 0-5 skill map, spaced review, final assessment (vendored from janestreet/agent_skills) |
+
 ### `pocock`
 
 Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) at commit `5863806d` (MIT). Pin-controlled: updates land only by deliberate re-vendoring, not automatically.
