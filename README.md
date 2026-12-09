@@ -127,7 +127,7 @@ Software engineering skills — Linear tickets, pull requests, code review.
 
 | Skill | Description |
 |---|---|
-| [api-designer](plugins/coding/skills/api-designer) | Design REST/GraphQL APIs with OpenAPI 3.1 specs — resource modeling, versioning, pagination, RFC 7807 errors (vendored from Jeffallan/claude-skills) |
+| [api-designer](plugins/coding/skills/api-designer) | Design REST/GraphQL APIs with OpenAPI 3.1 specs — resource modeling, versioning, pagination, RFC 7807 errors |
 | [delete-comments](plugins/coding/skills/delete-comments) | Audit and delete code comments — categorize each (tautology, history, excuse, stale, decision record), delete the dead ones, file tickets for hacks, preserve decisions as ADRs |
 | [find-skills](plugins/coding/skills/find-skills) | Discover and install skills from the open agent skills ecosystem |
 | [frontend-design](plugins/coding/skills/frontend-design) | Distinctive, intentional visual design for new or reshaped UI |
@@ -159,7 +159,7 @@ Learning and mastery skills — vendored from [janestreet/agent_skills](https://
 
 | Skill | Description |
 |---|---|
-| [socratic-tutor](plugins/learning/skills/socratic-tutor) | Socratic tutoring to mastery — diagnostic placement, a 0-5 skill map, spaced review, final assessment (vendored from janestreet/agent_skills) |
+| [socratic-tutor](plugins/learning/skills/socratic-tutor) | Socratic tutoring to mastery — diagnostic placement, a 0-5 skill map, spaced review, final assessment |
 
 ### `pocock`
 
@@ -167,22 +167,22 @@ Engineering and planning workflow skills — vendored from [mattpocock/skills](h
 
 | Skill | Description |
 |---|---|
-| [code-review](plugins/pocock/skills/code-review) | Two-axis diff review — standards and spec, in parallel sub-agents (vendored from mattpocock/skills) |
-| [codebase-design](plugins/pocock/skills/codebase-design) | Shared vocabulary for deep-module design (vendored from mattpocock/skills) |
-| [diagnosing-bugs](plugins/pocock/skills/diagnosing-bugs) | Disciplined diagnosis loop for hard bugs and regressions — red-capable repro, minimise, hypothesise, instrument, fix (vendored from mattpocock/skills) |
-| [domain-modeling](plugins/pocock/skills/domain-modeling) | Build and sharpen a project's domain model — GLOSSARY.md and ADRs inline (vendored from mattpocock/skills) |
-| [grill-me](plugins/pocock/skills/grill-me) | Relentless interview to sharpen a plan or design (user-invoked, vendored from mattpocock/skills) |
-| [grill-with-docs](plugins/pocock/skills/grill-with-docs) | Grilling session that also builds the project's domain docs — glossary and ADRs (user-invoked, vendored from mattpocock/skills) |
-| [grilling](plugins/pocock/skills/grilling) | Stress-test a plan or decision via a design-tree interview in rounds (vendored from mattpocock/skills) |
-| [handoff](plugins/pocock/skills/handoff) | Compact the session into a handoff document for the next agent (vendored from mattpocock/skills) |
-| [implement](plugins/pocock/skills/implement) | Build the work described by a spec or tickets, driving tdd at pre-agreed seams and closing with code-review (user-invoked, vendored from mattpocock/skills) |
-| [improve-codebase-architecture](plugins/pocock/skills/improve-codebase-architecture) | Scan a codebase for deepening opportunities, present a visual HTML report, then grill the pick (user-invoked, vendored from mattpocock/skills) |
-| [pr](plugins/pocock/skills/pr) | The shape a PR body — summary as the smallest visual, before/after evidence, merge-danger call (vendored from mattpocock/skills) |
-| [prototype](plugins/pocock/skills/prototype) | Throwaway prototype to answer a design question — shareable logic demo or switchable UI variants (vendored from mattpocock/skills) |
-| [research](plugins/pocock/skills/research) | Investigate a question against primary sources via a background agent, captured as a cited markdown doc (vendored from mattpocock/skills) |
-| [tdd](plugins/pocock/skills/tdd) | Test-driven development — red-green-refactor with tests worth keeping (vendored from mattpocock/skills) |
-| [to-spec](plugins/pocock/skills/to-spec) | Turn the current conversation into a spec and publish it to the issue tracker — no interview, just synthesis (vendored from mattpocock/skills) |
-| [to-tickets](plugins/pocock/skills/to-tickets) | Decompose a plan into tracer-bullet tickets with blocking edges, published to the configured tracker (vendored from mattpocock/skills) |
+| [code-review](plugins/pocock/skills/code-review) | Two-axis diff review — standards and spec, in parallel sub-agents |
+| [codebase-design](plugins/pocock/skills/codebase-design) | Shared vocabulary for deep-module design |
+| [diagnosing-bugs](plugins/pocock/skills/diagnosing-bugs) | Disciplined diagnosis loop for hard bugs and regressions — red-capable repro, minimise, hypothesise, instrument, fix |
+| [domain-modeling](plugins/pocock/skills/domain-modeling) | Build and sharpen a project's domain model — GLOSSARY.md and ADRs inline |
+| [grill-me](plugins/pocock/skills/grill-me) | Relentless interview to sharpen a plan or design (user-invoked) |
+| [grill-with-docs](plugins/pocock/skills/grill-with-docs) | Grilling session that also builds the project's domain docs — glossary and ADRs (user-invoked) |
+| [grilling](plugins/pocock/skills/grilling) | Stress-test a plan or decision via a design-tree interview in rounds |
+| [handoff](plugins/pocock/skills/handoff) | Compact the session into a handoff document for the next agent |
+| [implement](plugins/pocock/skills/implement) | Build the work described by a spec or tickets, driving tdd at pre-agreed seams and closing with code-review (user-invoked) |
+| [improve-codebase-architecture](plugins/pocock/skills/improve-codebase-architecture) | Scan a codebase for deepening opportunities, present a visual HTML report, then grill the pick (user-invoked) |
+| [pr](plugins/pocock/skills/pr) | The shape a PR body — summary as the smallest visual, before/after evidence, merge-danger call |
+| [prototype](plugins/pocock/skills/prototype) | Throwaway prototype to answer a design question — shareable logic demo or switchable UI variants |
+| [research](plugins/pocock/skills/research) | Investigate a question against primary sources via a background agent, captured as a cited markdown doc |
+| [tdd](plugins/pocock/skills/tdd) | Test-driven development — red-green-refactor with tests worth keeping |
+| [to-spec](plugins/pocock/skills/to-spec) | Turn the current conversation into a spec and publish it to the issue tracker — no interview, just synthesis |
+| [to-tickets](plugins/pocock/skills/to-tickets) | Decompose a plan into tracer-bullet tickets with blocking edges, published to the configured tracker |
 
 ### `grafana`
 
@@ -190,24 +190,24 @@ Observability skills for the Grafana stack — vendored from [grafana/skills](ht
 
 | Skill | Description |
 |---|---|
-| [alerting-irm](plugins/grafana/skills/alerting-irm) | Grafana alerting, incident response management, and SLOs — multi-window burn-rate alerts, on-call schedules, integrations (vendored from grafana/skills) |
-| [alloy](plugins/grafana/skills/alloy) | Grafana Alloy telemetry pipelines — one OpenTelemetry-compatible binary collecting metrics, logs, traces, and profiles (vendored from grafana/skills) |
-| [app-observability](plugins/grafana/skills/app-observability) | Grafana Cloud Application Observability — RED metrics, service maps, frontend RUM, AI/LLM monitoring (vendored from grafana/skills) |
-| [beyla](plugins/grafana/skills/beyla) | Auto-instrument HTTP/gRPC/DB traffic with Grafana Beyla eBPF — no code changes, no SDK (vendored from grafana/skills) |
-| [dashboarding](plugins/grafana/skills/dashboarding) | Build and ship Grafana dashboards as JSON — panels, variables, transformations, links (vendored from grafana/skills) |
-| [grafana-oss](plugins/grafana/skills/grafana-oss) | Configure self-hosted Grafana OSS — provisioning, data sources, plugins, health checks (vendored from grafana/skills) |
-| [loki](plugins/grafana/skills/loki) | Grafana Loki log aggregation — LogQL queries, pipelines, and architecture (vendored from grafana/skills) |
-| [loki-label-analyzer](plugins/grafana/skills/loki-label-analyzer) | Evaluate and improve a Loki label strategy — cardinality, query patterns, label hygiene (vendored from grafana/skills) |
-| [mimir](plugins/grafana/skills/mimir) | Stand up Grafana Mimir — horizontally scalable, multi-tenant, long-term Prometheus and OTLP metrics storage (vendored from grafana/skills) |
-| [opentelemetry](plugins/grafana/skills/opentelemetry) | Instrument any app with OpenTelemetry — metrics, logs, traces to Grafana Cloud or a self-hosted stack (vendored from grafana/skills) |
-| [performance-rca](plugins/grafana/skills/performance-rca) | Root-cause CPU, memory, and contention problems with Pyroscope profiles via gcx (vendored from grafana/skills) |
-| [profilecli-insights](plugins/grafana/skills/profilecli-insights) | Query live Pyroscope profiles with profilecli, analyze with pprof, correlate with source code (vendored from grafana/skills) |
-| [prometheus](plugins/grafana/skills/prometheus) | Prometheus and Grafana Cloud Metrics — PromQL, alerting, recording rules, integration patterns (vendored from grafana/skills) |
-| [prometheus-cardinality-troubleshooter](plugins/grafana/skills/prometheus-cardinality-troubleshooter) | Diagnose active Prometheus cardinality problems — slow queries, OOMs, series churn, high bills (vendored from grafana/skills) |
-| [prometheus-label-strategy](plugins/grafana/skills/prometheus-label-strategy) | Evaluate and improve a Prometheus label strategy on Grafana Cloud (vendored from grafana/skills) |
-| [promql](plugins/grafana/skills/promql) | Write, validate, and optimize PromQL for Prometheus / Mimir / Grafana Cloud Metrics (vendored from grafana/skills) |
-| [pyroscope](plugins/grafana/skills/pyroscope) | Continuous profiling with Grafana Pyroscope — flame graphs and diff views (vendored from grafana/skills) |
-| [tempo](plugins/grafana/skills/tempo) | Grafana Tempo distributed tracing — TraceQL, service graphs, correlations (vendored from grafana/skills) |
+| [alerting-irm](plugins/grafana/skills/alerting-irm) | Grafana alerting, incident response management, and SLOs — multi-window burn-rate alerts, on-call schedules, integrations |
+| [alloy](plugins/grafana/skills/alloy) | Grafana Alloy telemetry pipelines — one OpenTelemetry-compatible binary collecting metrics, logs, traces, and profiles |
+| [app-observability](plugins/grafana/skills/app-observability) | Grafana Cloud Application Observability — RED metrics, service maps, frontend RUM, AI/LLM monitoring |
+| [beyla](plugins/grafana/skills/beyla) | Auto-instrument HTTP/gRPC/DB traffic with Grafana Beyla eBPF — no code changes, no SDK |
+| [dashboarding](plugins/grafana/skills/dashboarding) | Build and ship Grafana dashboards as JSON — panels, variables, transformations, links |
+| [grafana-oss](plugins/grafana/skills/grafana-oss) | Configure self-hosted Grafana OSS — provisioning, data sources, plugins, health checks |
+| [loki](plugins/grafana/skills/loki) | Grafana Loki log aggregation — LogQL queries, pipelines, and architecture |
+| [loki-label-analyzer](plugins/grafana/skills/loki-label-analyzer) | Evaluate and improve a Loki label strategy — cardinality, query patterns, label hygiene |
+| [mimir](plugins/grafana/skills/mimir) | Stand up Grafana Mimir — horizontally scalable, multi-tenant, long-term Prometheus and OTLP metrics storage |
+| [opentelemetry](plugins/grafana/skills/opentelemetry) | Instrument any app with OpenTelemetry — metrics, logs, traces to Grafana Cloud or a self-hosted stack |
+| [performance-rca](plugins/grafana/skills/performance-rca) | Root-cause CPU, memory, and contention problems with Pyroscope profiles via gcx |
+| [profilecli-insights](plugins/grafana/skills/profilecli-insights) | Query live Pyroscope profiles with profilecli, analyze with pprof, correlate with source code |
+| [prometheus](plugins/grafana/skills/prometheus) | Prometheus and Grafana Cloud Metrics — PromQL, alerting, recording rules, integration patterns |
+| [prometheus-cardinality-troubleshooter](plugins/grafana/skills/prometheus-cardinality-troubleshooter) | Diagnose active Prometheus cardinality problems — slow queries, OOMs, series churn, high bills |
+| [prometheus-label-strategy](plugins/grafana/skills/prometheus-label-strategy) | Evaluate and improve a Prometheus label strategy on Grafana Cloud |
+| [promql](plugins/grafana/skills/promql) | Write, validate, and optimize PromQL for Prometheus / Mimir / Grafana Cloud Metrics |
+| [pyroscope](plugins/grafana/skills/pyroscope) | Continuous profiling with Grafana Pyroscope — flame graphs and diff views |
+| [tempo](plugins/grafana/skills/tempo) | Grafana Tempo distributed tracing — TraceQL, service graphs, correlations |
 
 ### `obsidian`
 
@@ -215,7 +215,7 @@ Obsidian Flavored Markdown knowledge — vendored from [obsidianmd/obsidian-skil
 
 | Skill | Description |
 |---|---|
-| [obsidian-markdown](plugins/obsidian/skills/obsidian-markdown) | Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes. (vendored from obsidianmd/obsidian-skills) |
+| [obsidian-markdown](plugins/obsidian/skills/obsidian-markdown) | Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes. |
 
 ## Vendored skills
 

@@ -1558,11 +1558,11 @@ def _stage_skill(upstream_dir: Path, stage_root: Path, name: str, url: str, lice
     return stage, validate_materialized_skill(stage)
 
 
-def _add_readme_row(plugin: str, name: str, description: str, repo: str) -> None:
+def _add_readme_row(plugin: str, name: str, description: str) -> None:
     """Append a table row for a newly vendored skill to README.md."""
     readme = REPO_ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
-    row = f"| [{name}](plugins/{plugin}/skills/{name}) | {description} (vendored from {repo}) |"
+    row = f"| [{name}](plugins/{plugin}/skills/{name}) | {description} |"
     readme.write_text(insert_readme_row(text, plugin, name, row), encoding="utf-8")
 
 
@@ -1708,9 +1708,7 @@ def _sync_source(source: SourceConfig, token: str | None, dry_run: bool):
             shutil.copytree(stage, dest)
             added.append(name)
             applied.append(f"{source.plugin}/{name} vendored from {source.repo}@{head[:7]}")
-            _add_readme_row(
-                source.plugin, name, _frontmatter_description(upstream_md.read_text(encoding="utf-8")), source.repo
-            )
+            _add_readme_row(source.plugin, name, _frontmatter_description(upstream_md.read_text(encoding="utf-8")))
             print(f"  ADDED {name} from {up_path}")
 
     markdown = []
