@@ -1,5 +1,5 @@
 ---
-name: synapse
+name: synapse-mcp
 description: "Answer observability questions through the Synapse MCP server over our Grafana stack: metrics in Mimir via PromQL, logs in Loki via LogQL, profiles in Pyroscope, plus dashboards, alert rules, and datasource discovery. This skill should be used when the user asks anything that needs metrics, logs, profiles, or Grafana data: latency, error-rate, or saturation questions; whether something changed or is down; which service is slow; finding or reading a dashboard; why an alert fired; writing or fixing a PromQL or LogQL query; or exploring labels, metric names, and datasources."
 ---
 

@@ -31,7 +31,7 @@ Write in [Simplified Technical English](https://en.wikipedia.org/wiki/Simplified
 
 ## Diagrams
 
-Use [Mermaid](https://mermaid.js/) for diagrams and flowcharts when visual structure aids understanding, avoid ASCII art. Skip it for trivial or linear content. Use the `mermaid` skill when available for current syntax across diagram types. Use step curves (`%%{init: {'flowchart': {'curve': 'step'}}}%%`) when 90° edges read better, and HTML for label formatting (`<br>`, `<b>`).
+Use [Mermaid](https://mermaid.js/) for diagrams and flowcharts when visual structure aids understanding, avoid ASCII art. Skip it for trivial or linear content. Use the `mermaid-diagrams` skill when available for current syntax across diagram types. Use step curves (`%%{init: {'flowchart': {'curve': 'step'}}}%%`) when 90° edges read better, and HTML for label formatting (`<br>`, `<b>`).
 
 ## Code architecture
 

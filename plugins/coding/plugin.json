@@ -3,7 +3,7 @@
   "name": "coding",
   "dependencies": {
     "find-skills": ["skill-creator"],
-    "incident-trace": ["synapse"]
+    "incident-trace": ["synapse-mcp"]
   },
   "sources": [
     {

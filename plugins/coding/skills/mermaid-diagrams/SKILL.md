@@ -1,5 +1,5 @@
 ---
-name: mermaid
+name: mermaid-diagrams
 description: >-
   Generate Mermaid diagrams from user requirements. This skill should be
   used when the user asks to create, draw, or generate a Mermaid diagram,

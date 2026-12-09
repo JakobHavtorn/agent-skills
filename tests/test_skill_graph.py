@@ -212,7 +212,7 @@ GOLDEN_EDGES = {
     ("improve-codebase-architecture", "codebase-design"),
     ("improve-codebase-architecture", "domain-modeling"),
     ("improve-codebase-architecture", "grilling"),
-    ("incident-trace", "synapse"),
+    ("incident-trace", "synapse-mcp"),
     ("obsidian-notes", "obsidian-markdown"),
     ("performance-rca", "profilecli-insights"),
     ("performance-rca", "pyroscope"),
