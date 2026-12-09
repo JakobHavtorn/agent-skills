@@ -163,7 +163,7 @@ Learning and mastery skills — vendored from [janestreet/agent_skills](https://
 
 ### `pocock`
 
-Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Track policy: `skillctl sync` updates these skills toward the upstream default branch head; the sync PR is the review gate. Vendored trees stay byte-identical — sync skips locally edited skills for manual re-vendor.
+Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Track policy: `skillctl sync` updates these skills toward the upstream default branch head.
 
 | Skill | Description |
 |---|---|
