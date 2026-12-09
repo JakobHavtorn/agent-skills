@@ -163,7 +163,7 @@ Learning and mastery skills — vendored from [janestreet/agent_skills](https://
 
 ### `pocock`
 
-Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) at commit `9169c92` (MIT). Pin-controlled: updates land only by deliberate re-vendoring, not automatically.
+Engineering and planning workflow skills — vendored from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT). Track policy: `skillctl sync` updates these skills toward the upstream default branch head; the sync PR is the review gate. Vendored trees stay byte-identical — sync skips locally edited skills for manual re-vendor.
 
 | Skill | Description |
 |---|---|
@@ -246,7 +246,7 @@ Vendored plugins declare their upstream in `plugin.json` with a policy per sourc
 ```
 
 - **`track`** — `skillctl sync` pulls these skills toward the upstream default branch head and opens a sync PR. The `grafana` plugin uses this.
-- **`pin`** — updates land only by deliberate manual re-vendoring. `skillctl sync` never touches them, but its skip lines show each skill's drift state (current / drifted / upstream moved elsewhere); `vendor-status` reports the same drift with a manual hint. The `pocock` plugin uses this.
+- **`pin`** — updates land only by deliberate manual re-vendoring. `skillctl sync` never touches them, but its skip lines show each skill's drift state (current / drifted / upstream moved elsewhere); `vendor-status` reports the same drift with a manual hint. The `coding` plugin's `api-designer` uses this.
 
 `include` lists the upstream skill directories the source manages. An explicit list is a curation decision: new upstream skills appear only when you add their path. Glob patterns (`skills/grafana-core/*`) opt in to everything they match.
 

@@ -11,7 +11,7 @@
   "sources": [
     {
       "repo": "mattpocock/skills",
-      "policy": "pin",
+      "policy": "track",
       "include": [
         "skills/engineering/code-review",
         "skills/engineering/codebase-design",
