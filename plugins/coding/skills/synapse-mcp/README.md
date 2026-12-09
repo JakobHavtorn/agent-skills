@@ -1,4 +1,4 @@
-# synapse
+# synapse-mcp
 
 Answer observability questions through the Synapse MCP server over the Grafana stack: Mimir metrics (PromQL), Loki logs (LogQL), Pyroscope profiles, dashboards, and alert rules. Discovery-first querying: verify labels, metric names, and datasources before interpreting an empty result.
 

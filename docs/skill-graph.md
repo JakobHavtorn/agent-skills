@@ -16,12 +16,12 @@ subgraph coding["coding (vendored from github.com/Jeffallan/claude-skills)"]
   frontend-design
   incident-trace
   linear-ticket
-  mermaid
+  mermaid-diagrams
   open-pr
   resolve-merge-conflicts
   review-pr-comments
   skill-creator
-  synapse
+  synapse-mcp
   technical-writing
 end
 
@@ -93,7 +93,7 @@ end
   improve-codebase-architecture --> codebase-design
   improve-codebase-architecture --> domain-modeling
   improve-codebase-architecture --> grilling
-  incident-trace --> synapse
+  incident-trace --> synapse-mcp
   obsidian-notes --> obsidian-markdown
   performance-rca --> profilecli-insights
   performance-rca --> pyroscope
