@@ -1,0 +1,18 @@
+{
+  "should_trigger": [
+    "Log this decision to my daily note",
+    "Take meeting notes for the vendor sync tomorrow",
+    "Create a project note for the GPU cluster migration",
+    "Promote this idea to a permanent note",
+    "Find what we decided about evaluation metrics in my vault",
+    "Add this to my Obsidian notes",
+    "What do I have in my vault about diffusion models?",
+    "Write up the design review in my Zettelkasten"
+  ],
+  "should_not_trigger": [
+    "Prioritize my tasks",
+    "Give me a standup summary for today",
+    "Create a Linear ticket for the bug I found",
+    "Install the Obsidian CLI on my machine"
+  ]
+}

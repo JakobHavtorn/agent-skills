@@ -1492,21 +1492,34 @@ def _frontmatter_description(text: str) -> str:
 
 
 def insert_readme_row(readme: str, plugin: str, skill_name: str, row: str) -> str:
-    """Insert a skill row into a plugin's README table, alphabetically."""
+    """Insert a skill row into a plugin's README table, alphabetically.
+
+    The scan stops at the next heading, so an empty table (a newly created
+    plugin section) gets its first row under the separator instead of
+    leaking into a later section or the file end.
+    """
     heading = f"### `{plugin}`"
+    row = row if row.endswith("\n") else row + "\n"
     lines = readme.splitlines(keepends=True)
     start = next((i for i, line in enumerate(lines) if line.rstrip("\n") == heading), None)
     if start is None:
         raise SkillctlError(f"README has no {heading} section")
     end = start + 1
-    while end < len(lines) and not lines[end].startswith("| ["):
-        end += 1  # skip the blank line, table header, and separator
-    while end < len(lines) and lines[end].startswith("| ["):
-        other = lines[end][3:].split("]", 1)[0]
-        if skill_name < other:
-            break
-        end += 1
-    lines.insert(end, row if row.endswith("\n") else row + "\n")
+    while end < len(lines) and not lines[end].startswith("| [") and not lines[end].startswith("#"):
+        end += 1  # skip the blank line, intro, table header, and separator
+    if end < len(lines) and lines[end].startswith("| ["):
+        while end < len(lines) and lines[end].startswith("| ["):
+            other = lines[end][3:].split("]", 1)[0]
+            if skill_name < other:
+                break
+            end += 1
+        lines.insert(end, row)
+        return "".join(lines)
+    # Empty table: the first row goes right under the |---| separator.
+    sep = next((i for i in range(end - 1, start, -1) if lines[i].startswith("|---")), None)
+    if sep is None:
+        raise SkillctlError(f"README has no table under {heading}")
+    lines.insert(sep + 1, row)
     return "".join(lines)
 
 

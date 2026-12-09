@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "obsidian",
+  "sources": [
+    {
+      "repo": "obsidianmd/obsidian-skills",
+      "policy": "track",
+      "include": [
+        "plugins/obsidian/skills/obsidian-markdown"
+      ],
+      "license": "MIT"
+    }
+  ]
+}

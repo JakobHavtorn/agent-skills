@@ -50,7 +50,12 @@ subgraph learning["learning (vendored from github.com/janestreet/agent_skills)"]
   socratic-tutor
 end
 
+subgraph obsidian["obsidian (vendored from github.com/obsidianmd/obsidian-skills)"]
+  obsidian-markdown
+end
+
 subgraph pm["pm (native)"]
+  obsidian-notes
   prioritize-tasks
   speechrec-cycle-goals
   speechrec-weekly-update
@@ -89,14 +94,17 @@ end
   improve-codebase-architecture --> domain-modeling
   improve-codebase-architecture --> grilling
   incident-trace --> synapse
+  obsidian-notes --> obsidian-markdown
   performance-rca --> profilecli-insights
   performance-rca --> pyroscope
   prioritize-tasks --> linear-ticket
+  prioritize-tasks --> obsidian-notes
   prometheus-cardinality-troubleshooter -.-> adaptive-metrics
   prometheus-cardinality-troubleshooter -.-> dpm-finder
   prometheus-cardinality-troubleshooter --> prometheus-label-strategy
   prometheus-label-strategy -.-> adaptive-metrics
   prometheus-label-strategy --> prometheus-cardinality-troubleshooter
+  standup-summary --> obsidian-notes
   tdd --> code-review
   tdd --> codebase-design
 

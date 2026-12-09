@@ -67,9 +67,7 @@ The script strips bot noise by default, keeps only the fields needed for a stand
 
 ### Part C — Obsidian vault tasks
 
-The user's Obsidian vault is their personal task management system using the Tasks plugin. Tasks are captured as `- [ ]` checkboxes across notes (daily notes, project notes, etc.) with Tasks-plugin emoji metadata: `📅 YYYY-MM-DD` (due date), `⏫`/`🔼`/`🔽` (priority), `🔁` (recurrence). This surfaces what the user has conscious focus on and any tasks completed or still in progress within the time window.
-
-**Vault location:** `/Users/jdh/Library/Mobile Documents/iCloud~md~obsidian/Documents/Zettelkasten`
+The user's Obsidian vault is their personal task management system. Vault structure, Tasks-plugin syntax, and location are defined by the `obsidian-notes` skill (same plugin) — load it when you need vault context. Tasks surface what the user has conscious focus on, and what was completed or is still in progress within the time window.
 
 Run the extractor script that ships with this skill:
 
