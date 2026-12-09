@@ -499,6 +499,29 @@ def test_insert_readme_row_alphabetical():
     assert out.index("alpha") < out.index("mid") < out.index("zeta")
 
 
+def test_insert_readme_row_empty_table():
+    """The first row of a new plugin's empty table lands under the separator."""
+    readme = (
+        "### `demo`\n\nIntro line.\n\n| Skill | Description |\n|---|---|\n\n"
+        "## Vendored skills\n\nProse about vendoring.\n"
+    )
+    out = insert_readme_row(readme, "demo", "first", "| [first](plugins/demo/skills/first) | F |")
+    assert out.index("|---|---|") < out.index("[first]") < out.index("## Vendored skills")
+
+
+def test_insert_readme_row_does_not_leak_into_next_section():
+    """An empty section table never borrows rows from a later section."""
+    readme = (
+        "### `demo`\n\n| Skill | Description |\n|---|---|\n\n"
+        "### `other`\n\n| Skill | Description |\n|---|---|\n"
+        "| [alpha](plugins/other/skills/alpha) | A |\n"
+    )
+    out = insert_readme_row(readme, "demo", "mid", "| [mid](plugins/demo/skills/mid) | M |")
+    demo, other = out.index("### `demo`"), out.index("### `other`")
+    assert demo < out.index("[mid]") < other
+    assert out.index("[alpha]") > other
+
+
 # ---------------------------------------------------------------------------
 # opencode /command wrappers for user-invoked skills
 # ---------------------------------------------------------------------------

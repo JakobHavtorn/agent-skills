@@ -20,7 +20,7 @@ Produce one ranked, deduplicated list of the things the user should be working o
 
 1. **Linear** — the user's currently *active* tickets (statuses `Todo`, `In Progress`, `In Review`, `In QA` — never `Backlog`, `Triage`, `Done`, or `Canceled`).
 2. **Slack messages** — tasks the user has committed to in messages they sent or threads they engaged in.
-3. **Obsidian vault** — the user's personal task management system using the Obsidian Tasks plugin. Tasks are captured as `- [ ]` checkboxes in daily notes, project notes, and other notes across the vault, with due dates (`📅 YYYY-MM-DD`), priority (`⏫`/`🔼`/`🔽`), and recurrence (`🔁 every day`) as Tasks-plugin emoji metadata. The `Task dashboard.md` at the vault root is a query view — the actual task data lives in the individual notes.
+3. **Obsidian vault** — the user's personal task management system. Vault structure and Tasks-plugin syntax are defined by the `obsidian-notes` skill (same plugin). The vault is not time-windowed — fetch its full current state.
 
 Every task in the output is an enumerated line. If a Linear ticket exists for the task, the line links to it; if not, the task is listed plainly and tagged `(no ticket)` so it can later be refined into a ticket with the **`linear-ticket`** skill.
 
@@ -88,9 +88,7 @@ It strips bot noise and prints one compact line per message (time, channel, auth
 
 ### 3c. Obsidian vault tasks
 
-This is the user's personal task management system — the source for what they have *conscious focus* on right now. Tasks live as `- [ ]` checkboxes across notes in the Obsidian vault, annotated with Tasks-plugin emoji metadata: `📅 YYYY-MM-DD` (due date), `⏫`/`🔼`/`🔽` (high/medium/low priority), `🔁` (recurrence), `✅` (done date). The `Task dashboard.md` at the vault root is a query view aggregating these tasks via Dataview/Tasks queries — the actual task data lives in the individual notes (daily notes, project notes, etc.).
-
-**Vault location:** `/Users/jdh/Library/Mobile Documents/iCloud~md~obsidian/Documents/Zettelkasten`
+The vault is the source for what the user has *conscious focus* on right now. Vault structure, Tasks-plugin syntax, and location are defined by the `obsidian-notes` skill (same plugin) — load it when you need vault context. `Task dashboard.md` at the vault root is a query view; the task data lives in the individual notes.
 
 Run the extractor script that ships with this skill:
 

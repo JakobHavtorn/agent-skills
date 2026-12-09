@@ -147,6 +147,7 @@ Project management and team productivity skills.
 
 | Skill | Description |
 |---|---|
+| [obsidian-notes](plugins/pm/skills/obsidian-notes) | Vault conventions and workflows for the user's Obsidian Zettelkasten — daily, meeting, project, permanent, and literature notes via the Obsidian MCP |
 | [prioritize-tasks](plugins/pm/skills/prioritize-tasks) | Prioritized task list from Linear, Slack, and To-do doc |
 | [standup-summary](plugins/pm/skills/standup-summary) | Standup recap from Linear activity and Slack messages |
 | [speechrec-weekly-update](plugins/pm/skills/speechrec-weekly-update) | Pre-read status update for the weekly Speech Recognition sync call |
@@ -207,6 +208,14 @@ Observability skills for the Grafana stack — vendored from [grafana/skills](ht
 | [promql](plugins/grafana/skills/promql) | Write, validate, and optimize PromQL for Prometheus / Mimir / Grafana Cloud Metrics (vendored from grafana/skills) |
 | [pyroscope](plugins/grafana/skills/pyroscope) | Continuous profiling with Grafana Pyroscope — flame graphs and diff views (vendored from grafana/skills) |
 | [tempo](plugins/grafana/skills/tempo) | Grafana Tempo distributed tracing — TraceQL, service graphs, correlations (vendored from grafana/skills) |
+
+### `obsidian`
+
+Obsidian Flavored Markdown knowledge — vendored from [obsidianmd/obsidian-skills](https://github.com/obsidianmd/obsidian-skills) (MIT). Track policy: `skillctl sync` updates these skills toward the upstream default branch head. The user's vault conventions live in the homegrown `obsidian-notes` skill (`pm` plugin); vault access goes through the Obsidian MCP.
+
+| Skill | Description |
+|---|---|
+| [obsidian-markdown](plugins/obsidian/skills/obsidian-markdown) | Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes. (vendored from obsidianmd/obsidian-skills) |
 
 ## Vendored skills
 

@@ -16,7 +16,7 @@ Pulls Linear issue activity (created, updated, completed issues), relevant Slack
 
 - Linear MCP server configured
 - Slack MCP server configured
-- Obsidian vault with Tasks plugin (vault path configured in the skill)
+- Obsidian vault with Tasks plugin (vault conventions defined by the `obsidian-notes` skill, same plugin)
 - `parse_slack_overflow.py` and `extract_obsidian_tasks.py` helper scripts (bundled)
 
 ## Platform

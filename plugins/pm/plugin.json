@@ -2,6 +2,8 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "pm",
   "dependencies": {
-    "prioritize-tasks": ["linear-ticket"]
+    "obsidian-notes": ["obsidian-markdown"],
+    "prioritize-tasks": ["linear-ticket", "obsidian-notes"],
+    "standup-summary": ["obsidian-notes"]
   }
 }

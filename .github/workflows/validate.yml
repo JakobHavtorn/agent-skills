@@ -153,6 +153,9 @@ jobs:
           diff -q \
             plugins/pm/skills/standup-summary/scripts/parse_slack_overflow.py \
             plugins/pm/skills/prioritize-tasks/scripts/parse_slack_overflow.py
+          diff -q \
+            plugins/pm/skills/standup-summary/scripts/extract_obsidian_tasks.py \
+            plugins/pm/skills/prioritize-tasks/scripts/extract_obsidian_tasks.py
 
       # ── 11. Pre-commit hooks (ruff, format, yesqa, file checks) ──
       - name: Run pre-commit

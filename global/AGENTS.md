@@ -97,6 +97,10 @@ Before writing tests, study how the project structures them: file layout, fixtur
 
 Before reporting work complete, run the tests covering the changed code and the linter on changed files. If no test suite exists, smoke-test the changed path directly. Never claim "done" without exercising the change.
 
+## Notes
+
+The user keeps daily, meeting, project, and permanent notes in an Obsidian vault. Load the `obsidian-notes` skill for vault conventions; prefer the Obsidian MCP over filesystem edits.
+
 ## Issue tracker
 
 This section is the issue-tracker provision the vendored `pocock` skills expect; it carries the content their setup doc would write to `docs/agents/issue-tracker.md`.
