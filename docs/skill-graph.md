@@ -100,10 +100,16 @@ end
   prioritize-tasks --> linear-ticket
   prioritize-tasks --> obsidian-notes
   prometheus-cardinality-troubleshooter -.-> adaptive-metrics
+  prometheus-cardinality-troubleshooter --> alloy
   prometheus-cardinality-troubleshooter -.-> dpm-finder
+  prometheus-cardinality-troubleshooter --> loki-label-analyzer
   prometheus-cardinality-troubleshooter --> prometheus-label-strategy
+  prometheus-cardinality-troubleshooter --> promql
   prometheus-label-strategy -.-> adaptive-metrics
+  prometheus-label-strategy --> alloy
+  prometheus-label-strategy -.-> dpm-finder
   prometheus-label-strategy --> prometheus-cardinality-troubleshooter
+  prometheus-label-strategy --> promql
   standup-summary --> obsidian-notes
   tdd --> code-review
   tdd --> codebase-design

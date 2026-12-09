@@ -32,6 +32,8 @@ collapse to one edge keeping the strongest tier):
              "grilling" and "domain-modeling"`
   reference  `the NAME skill` — backticks optional
   route      `route(s) (the user )?to NAME` — backticks optional
+  reference  `engage NAME skill` and backticked `→ `NAME`` — handoff-table
+             rows in the grafana skills, e.g. `engage `promql` skill`
   mention    `(use|see|call|invoke|consult) (the )?NAME` — unquoted allowed
   mention    `the <word> `NAME`` — a backticked inventory name in an
              article-noun phrase, e.g. `the argument `to-tickets` takes`
@@ -185,11 +187,15 @@ def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dic
 
     reference = re.compile(r"\bthe [`']?(" + alt + r")[`']?(?=\s+skill\b)")
     route = re.compile(r"\broutes?(?: the user)? to [`']?(" + alt + r")\b")
+    engage = re.compile(r"\bengage [`']?(" + alt + r")[`']?(?=\s+skill\b)")
+    handoff = re.compile(r"→ `(" + alt + r")`")
     mention_verb = re.compile(r"\b(?:use|see|call|invoke|consult)(?: the)? [`']?(" + alt + r")\b")
     mention_tick = re.compile(r"\bthe [a-z][a-z0-9]* `(" + alt + ")`")
     # Strong tiers also discover external (non-inventory) targets.
     reference_ext = re.compile(r"\bthe [`']?(" + KEBAB + r")[`']?(?=\s+skill\b)")
     route_ext = re.compile(r"\broutes?(?: the user)? to [`']?(" + KEBAB + r")\b")
+    engage_ext = re.compile(r"\bengage [`']?(" + KEBAB + r")[`']?(?=\s+skill\b)")
+    handoff_ext = re.compile(r"→ `(" + KEBAB + r")`")
     invoke_phrase = re.compile(r"Skill tool")
     invoke_token = re.compile(r'"([a-z0-9-]+)"')
 
@@ -220,10 +226,14 @@ def extract_prose_edges(skills: list[Skill], texts: dict[str, str]) -> tuple[dic
         for rx, tier in (
             (reference, "reference"),
             (route, "route"),
+            (engage, "reference"),
+            (handoff, "reference"),
             (mention_verb, "mention"),
             (mention_tick, "mention"),
             (reference_ext, "reference"),
             (route_ext, "route"),
+            (engage_ext, "reference"),
+            (handoff_ext, "reference"),
         ):
             for m in rx.finditer(text):
                 add(skill.name, m.group(1), tier)
