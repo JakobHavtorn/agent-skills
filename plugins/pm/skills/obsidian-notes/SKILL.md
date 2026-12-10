@@ -60,7 +60,7 @@ Read the template at runtime. Do not recreate it from memory — the user edits 
 1. Read the matching template from `templates/` (Step 2 table).
 2. Replace the `{{date}}` and `{{date:FORMAT}}` tokens with the current date.
 3. Keep `created` and `created_by` as the template ships them; fill `created` with the resolved timestamp.
-4. `links` takes one quoted wikilink per item: a single link as `links: "[[Note]]"`, several as a YAML list (`- "[[Note A]]"`, `- "[[Note B]]"`). Never join several links in one string; Obsidian then shows the brackets as text.
+4. `links` takes one quoted wikilink per item: a single link as `links: "[[Note]]"`, several as a YAML list (`- "[[Note A]]"`, `- "[[Note B]]"`). Never join several links in one string.
 5. Write the note to the path from the naming column. `vault_write` creates parent folders as needed.
 
 ## Step 4 — Tasks
