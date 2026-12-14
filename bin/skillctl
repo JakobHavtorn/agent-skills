@@ -13,7 +13,7 @@ Usage:
   skillctl doctor
   skillctl list
   skillctl test
-  skillctl test --skill open-pr
+  skillctl test --skill obsidian-notes
   skillctl test --runner claude --model claude-sonnet-4-20250514
   skillctl sync --dry-run
   skillctl sync --plugin grafana
@@ -1823,7 +1823,7 @@ def cmd_help(args, parser=None):
     print("  skillctl sync --pr")
     print("  skillctl doctor")
     print("  skillctl test")
-    print("  skillctl test --skill open-pr")
+    print("  skillctl test --skill obsidian-notes")
     print("  skillctl test --jobs 8 --verbose")
     print("  skillctl test --runner claude --model claude-sonnet-4-20250514 --verbose")
 

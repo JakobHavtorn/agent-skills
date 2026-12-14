@@ -4,7 +4,7 @@ Builds a single prioritized task list by combining active Linear tickets, tasks 
 
 ## What it does
 
-Pulls from three sources — Linear (active assigned issues), Slack (messages where the user committed to do something), and the Obsidian vault (tasks managed with the Tasks plugin) — then deduplicates, ranks, and groups them into Now/Next/Later tiers. Sends the result as a Slack DM to the user. Items without a Linear ticket can be turned into issues via the `linear-ticket` skill.
+Pulls from three sources — Linear (active assigned issues), Slack (messages where the user committed to do something), and the Obsidian vault (tasks managed with the Tasks plugin) — then deduplicates, ranks, and groups them into Now/Next/Later tiers. Sends the result as a Slack DM to the user. Items without a Linear ticket can be turned into issues via the `sr-linear` skill.
 
 ## Triggers
 
