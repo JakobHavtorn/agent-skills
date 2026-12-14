@@ -105,7 +105,7 @@ The user keeps daily, meeting, project, and permanent notes in an Obsidian vault
 
 The pocock skills expect this section; it carries the content their setup doc would write to `docs/agents/issue-tracker.md`. The repo's remote owner decides the tracker:
 
-- Repos owned by `JakobHavtorn`, and repos with no remote: manage tickets as markdown files in `tickets/` in that repo. One file per ticket, named `<id>-<slug>.md`; the ID is a leading integer, not zero-padded. The first ticket is `1`; the next is one more than the highest ID in `tickets/`. State the problem, the acceptance criteria and the status in the file. Use the ID in the branch name, the commit message and the PR title.
+- Repos owned by `JakobHavtorn`, and repos with no remote: the tracker is local files. Write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, zero-padded, in dependency order (blockers first). Follow the `to-tickets` local ticket template: what to build, blocked by, status, acceptance criteria. The triage label is `ready-for-agent`.
 - Repos owned by `corticph`: the tracker is Linear. Follow the SR Home Repo (`~/Documents/repos/home`); use the `sr-linear` skill.
 - Any other repo: follow the repo's own convention, and ask the user before you create tickets.
 
