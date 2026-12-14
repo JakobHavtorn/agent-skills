@@ -101,17 +101,6 @@ Before reporting work complete, run the tests covering the changed code and the 
 
 The user keeps daily, meeting, project, and permanent notes in an Obsidian vault. Load the `obsidian-notes` skill for vault conventions; prefer the Obsidian MCP over filesystem edits.
 
-## Issue tracker
-
-This section is the issue-tracker provision the vendored `pocock` skills expect; it carries the content their setup doc would write to `docs/agents/issue-tracker.md`.
-
-- The issue tracker is Linear. Reach it through the Linear MCP server.
-- Fetch issues by ID through the Linear MCP. State the title before starting work.
-- Create issues with the `linear-ticket` skill.
-- Record blocking edges as Linear blocking relations.
-- Decompose an existing issue into its sub-issues.
-- `ready-for-agent` is the triage label for tickets an agent can grab.
-
 ## Config repositories
 
 Two repos manage shell, agent, and harness configuration. Both use PRs to `main`.
