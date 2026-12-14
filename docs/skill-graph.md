@@ -15,6 +15,7 @@ subgraph coding["coding (vendored from github.com/Jeffallan/claude-skills)"]
   find-skills
   frontend-design
   incident-trace
+  latex
   linear-ticket
   mermaid-diagrams
   open-pr
