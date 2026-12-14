@@ -11,24 +11,24 @@ The CV lives in the `cv` repo (`~/Documents/repos/cv`): a Deedy XeLaTeX template
 | Remote | Branch | Role |
 |---|---|---|
 | `origin` → GitHub | `main` | Durable history |
-| `overleaf` → the Overleaf project | `master` | The live document |
+| `overleaf` → the Overleaf project | `main` | The live document |
 
 ### Flow
 
 Before editing locally:
 
 ```bash
-git pull overleaf master
+git pull overleaf main
 ```
 
 After editing, commit once, then push to both remotes:
 
 ```bash
 git push origin main
-git push overleaf main:master
+git push overleaf main
 ```
 
-The first pull after the remote was added needed `--allow-unrelated-histories`; regular pulls do not.
+The histories were joined once with `--allow-unrelated-histories`; regular pulls need nothing special.
 
 Overleaf git access authenticates with username `git` plus an Overleaf authentication token; macOS stores it in the keychain after the first interactive fetch. If a fetch fails with `could not read Password`, the token is not stored yet — the user must fetch once interactively; never ask for tokens in chat or commit them anywhere.
 
