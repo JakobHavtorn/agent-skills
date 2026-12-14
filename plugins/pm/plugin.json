@@ -3,7 +3,7 @@
   "name": "pm",
   "dependencies": {
     "obsidian-notes": ["obsidian-markdown"],
-    "prioritize-tasks": ["linear-ticket", "obsidian-notes"],
+    "prioritize-tasks": ["obsidian-notes"],
     "standup-summary": ["obsidian-notes"]
   }
 }

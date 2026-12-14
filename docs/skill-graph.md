@@ -14,15 +14,11 @@ subgraph coding["coding (vendored from github.com/Jeffallan/claude-skills)"]
   delete-comments
   find-skills
   frontend-design
-  incident-trace
   latex
-  linear-ticket
   mermaid-diagrams
-  open-pr
   resolve-merge-conflicts
   review-pr-comments
   skill-creator
-  synapse-mcp
   technical-writing
 end
 
@@ -58,8 +54,6 @@ end
 subgraph pm["pm (native)"]
   obsidian-notes
   prioritize-tasks
-  speechrec-cycle-goals
-  speechrec-weekly-update
   standup-summary
 end
 
@@ -94,11 +88,9 @@ end
   improve-codebase-architecture --> codebase-design
   improve-codebase-architecture --> domain-modeling
   improve-codebase-architecture --> grilling
-  incident-trace --> synapse-mcp
   obsidian-notes --> obsidian-markdown
   performance-rca --> profilecli-insights
   performance-rca --> pyroscope
-  prioritize-tasks --> linear-ticket
   prioritize-tasks --> obsidian-notes
   prometheus-cardinality-troubleshooter -.-> adaptive-metrics
   prometheus-cardinality-troubleshooter --> alloy

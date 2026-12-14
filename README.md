@@ -123,7 +123,7 @@ Generated wrappers carry a `managed by skillctl` marker inside their frontmatter
 
 ## Plugins
 ### `coding`
-Software engineering skills — Linear tickets, pull requests, code review.
+Software engineering skills — API design, code review, merge resolution, technical writing.
 
 | Skill | Description |
 |---|---|
@@ -131,15 +131,11 @@ Software engineering skills — Linear tickets, pull requests, code review.
 | [delete-comments](plugins/coding/skills/delete-comments) | Audit and delete code comments — categorize each (tautology, history, excuse, stale, decision record), delete the dead ones, file tickets for hacks, preserve decisions as ADRs |
 | [find-skills](plugins/coding/skills/find-skills) | Discover and install skills from the open agent skills ecosystem |
 | [frontend-design](plugins/coding/skills/frontend-design) | Distinctive, intentional visual design for new or reshaped UI |
-| [incident-trace](plugins/coding/skills/incident-trace) | Trace incidents through backend services from Loki logs — receipts, negative evidence, verdicts |
 | [latex](plugins/coding/skills/latex) | Compile, fix, and publish LaTeX locally with tectonic — CV, theses, Overleaf sync, website publish |
-| [linear-ticket](plugins/coding/skills/linear-ticket) | Create a Linear issue with proper template, fields, and metadata |
 | [mermaid-diagrams](plugins/coding/skills/mermaid-diagrams) | Generate Mermaid diagrams — 32 types via lookup table linking to official docs |
-| [open-pr](plugins/coding/skills/open-pr) | Create or update a PR — lints, tests, commits, pushes, Linear-linked description |
 | [resolve-merge-conflicts](plugins/coding/skills/resolve-merge-conflicts) | Resolve merge/rebase conflicts hunk by hunk, traced to each side's intent |
 | [review-pr-comments](plugins/coding/skills/review-pr-comments) | Address PR review comments fetched via `gh api` |
 | [skill-creator](plugins/coding/skills/skill-creator) | Create, evaluate, and iterate on agent skills |
-| [synapse-mcp](plugins/coding/skills/synapse-mcp) | Query the Grafana stack via the Synapse MCP server — Mimir metrics, Loki logs, Pyroscope profiles, dashboards, alerting |
 | [technical-writing](plugins/coding/skills/technical-writing) | Draft and edit prose with Orwell's rules and ASD-STE100 Simplified Technical English |
 
 ### `pm`
@@ -151,8 +147,6 @@ Project management and team productivity skills.
 | [obsidian-notes](plugins/pm/skills/obsidian-notes) | Vault conventions and workflows for the user's Obsidian Zettelkasten — daily, meeting, project, permanent, and literature notes via the Obsidian MCP |
 | [prioritize-tasks](plugins/pm/skills/prioritize-tasks) | Prioritized task list from Linear, Slack, and To-do doc |
 | [standup-summary](plugins/pm/skills/standup-summary) | Standup recap from Linear activity and Slack messages |
-| [speechrec-weekly-update](plugins/pm/skills/speechrec-weekly-update) | Pre-read status update for the weekly Speech Recognition sync call |
-| [speechrec-cycle-goals](plugins/pm/skills/speechrec-cycle-goals) | Draft SR team cycle goals from Linear and Slack |
 
 ### `learning`
 
@@ -187,7 +181,7 @@ Engineering and planning workflow skills — vendored from [mattpocock/skills](h
 
 ### `grafana`
 
-Observability skills for the Grafana stack — vendored from [grafana/skills](https://github.com/grafana/skills) at commit `8fb72a52` (Apache-2.0). The `synapse-mcp` skill covers live querying via MCP; these carry the per-product knowledge.
+Observability skills for the Grafana stack — vendored from [grafana/skills](https://github.com/grafana/skills) at commit `8fb72a52` (Apache-2.0). Live querying via the Synapse MCP server lives in the SR Home Repo (`synapse-mcp`); these carry the per-product knowledge.
 
 | Skill | Description |
 |---|---|

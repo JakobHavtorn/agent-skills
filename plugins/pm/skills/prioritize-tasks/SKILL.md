@@ -5,8 +5,8 @@ description: >-
   active Linear tickets, tasks they've committed to in Slack, and their
   Obsidian task dashboard. Output is grouped into Now/Next/Later tiers,
   continuously numbered so any item can be referred to by number, and
-  ticket-less tasks can be turned into Linear issues via the linear-ticket
-  skill. Delivered in the terminal and as a Slack DM to the user. This skill
+  ticket-less tasks can be turned into Linear issues via the SR Home Repo's
+  `sr-linear` skill. Delivered in the terminal and as a Slack DM to the user. This skill
   should be used when the user asks to prioritize tasks, wants to know what
   to work on, or needs a task list.
 allowed-tools: Bash(python:*) Bash(python3:*) Read
@@ -22,7 +22,7 @@ Produce one ranked, deduplicated list of the things the user should be working o
 2. **Slack messages** — tasks the user has committed to in messages they sent or threads they engaged in.
 3. **Obsidian vault** — the user's personal task management system. Vault structure and Tasks-plugin syntax are defined by the `obsidian-notes` skill (same plugin). The vault is not time-windowed — fetch its full current state.
 
-Every task in the output is an enumerated line. If a Linear ticket exists for the task, the line links to it; if not, the task is listed plainly and tagged `(no ticket)` so it can later be refined into a ticket with the **`linear-ticket`** skill.
+Every task in the output is an enumerated line. If a Linear ticket exists for the task, the line links to it; if not, the task is listed plainly and tagged `(no ticket)` so it can later be refined into a ticket with the **`sr-linear`** skill.
 
 The list is grouped into **🔴 Now / 🟡 Next / 🟢 Later** tiers, ranked **commitments-and-deadlines-first** (see Step 4). It is printed in the terminal and sent to the user as a Slack DM.
 
@@ -205,9 +205,9 @@ Line rules:
 
 ## Step 7 — Offer to turn ticket-less tasks into Linear issues
 
-After delivering, list the item numbers that are `(no ticket)` and offer to refine any of them into a proper Linear ticket using the **`linear-ticket`** skill.
+After delivering, list the item numbers that are `(no ticket)` and offer to refine any of them into a proper Linear ticket using the **`sr-linear`** skill.
 
-When the user picks one (by number), invoke the `linear-ticket` skill, seeding it with that task's title, whatever context was gathered for it (the originating Slack thread, deadline, Obsidian note), and a sensible default status (`Todo`) and priority inferred from the tier it landed in. Don't create tickets unprompted — wait for the user to choose which ones are worth tracking.
+When the user picks one (by number), invoke `sr-linear` (SR Home Repo), seeding it with that task's title, whatever context was gathered for it (the originating Slack thread, deadline, Obsidian note), and a sensible default status (`Todo`) and priority inferred from the tier it landed in. Don't create tickets unprompted — wait for the user to choose which ones are worth tracking.
 
 ---
 
