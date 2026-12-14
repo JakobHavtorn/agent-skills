@@ -132,6 +132,7 @@ Software engineering skills — Linear tickets, pull requests, code review.
 | [find-skills](plugins/coding/skills/find-skills) | Discover and install skills from the open agent skills ecosystem |
 | [frontend-design](plugins/coding/skills/frontend-design) | Distinctive, intentional visual design for new or reshaped UI |
 | [incident-trace](plugins/coding/skills/incident-trace) | Trace incidents through backend services from Loki logs — receipts, negative evidence, verdicts |
+| [latex](plugins/coding/skills/latex) | Compile, fix, and publish LaTeX locally with tectonic — CV, theses, Overleaf sync, website publish |
 | [linear-ticket](plugins/coding/skills/linear-ticket) | Create a Linear issue with proper template, fields, and metadata |
 | [mermaid-diagrams](plugins/coding/skills/mermaid-diagrams) | Generate Mermaid diagrams — 32 types via lookup table linking to official docs |
 | [open-pr](plugins/coding/skills/open-pr) | Create or update a PR — lints, tests, commits, pushes, Linear-linked description |
