@@ -1,10 +1,10 @@
 # prioritize-tasks
 
-Builds a single prioritized task list by combining active Linear tickets, tasks committed to in Slack, and the user's Obsidian task dashboard. Output is grouped into Now/Next/Later tiers and delivered in the terminal and as a Slack DM.
+Builds a single prioritized task list by combining active issue-tracker tickets, tasks committed to in Slack, and the user's Obsidian task dashboard. Output is grouped into Now/Next/Later tiers and delivered in the terminal and as a Slack DM.
 
 ## What it does
 
-Pulls from three sources — Linear (active assigned issues), Slack (messages where the user committed to do something), and the Obsidian vault (tasks managed with the Tasks plugin) — then deduplicates, ranks, and groups them into Now/Next/Later tiers. Sends the result as a Slack DM to the user. Items without a Linear ticket can be turned into issues via the `sr-linear` skill.
+Pulls from three sources — the issue tracker (active assigned issues; the `Issue tracker` section of the current repo's `AGENTS.md` names it, Linear at Corti), Slack (messages where the user committed to do something), and the Obsidian vault (tasks managed with the Tasks plugin) — then deduplicates, ranks, and groups them into Now/Next/Later tiers. Sends the result as a Slack DM to the user. Items without a ticket can be turned into issues through the issue tracker the current repo's `AGENTS.md` names (at Corti: the SR Home Repo's `sr-linear` skill).
 
 ## Triggers
 
@@ -14,7 +14,7 @@ Pulls from three sources — Linear (active assigned issues), Slack (messages wh
 
 ## Prerequisites
 
-- Linear MCP server configured
+- Issue tracker access — the repo's `AGENTS.md` `Issue tracker` section names it (Linear via the Linear MCP at Corti)
 - Slack MCP server configured
 - Obsidian vault with Tasks plugin (vault conventions defined by the `obsidian-notes` skill, same plugin)
 - `parse_slack_overflow.py` and `extract_obsidian_tasks.py` helper scripts (bundled)
