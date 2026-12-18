@@ -2,11 +2,11 @@
 name: prioritize-tasks
 description: >-
   Builds a single prioritized task list for the user by combining their
-  active Linear tickets, tasks they've committed to in Slack, and their
-  Obsidian task dashboard. Output is grouped into Now/Next/Later tiers,
-  continuously numbered so any item can be referred to by number, and
-  ticket-less tasks can be turned into Linear issues via the SR Home Repo's
-  `sr-linear` skill. Delivered in the terminal and as a Slack DM to the user. This skill
+  active issue-tracker tickets, tasks they've committed to in Slack, and
+  their Obsidian task dashboard. Output is grouped into Now/Next/Later
+  tiers, continuously numbered so any item can be referred to by number,
+  and ticket-less tasks can be turned into issues through the issue
+  tracker named in the current repo's `AGENTS.md` `Issue tracker` section. Delivered in the terminal and as a Slack DM to the user. This skill
   should be used when the user asks to prioritize tasks, wants to know what
   to work on, or needs a task list.
 allowed-tools: Bash(python:*) Bash(python3:*) Read
@@ -18,11 +18,11 @@ If the user provided a lookback window in their message (e.g. "last week", "sinc
 
 Produce one ranked, deduplicated list of the things the user should be working on, drawn from three sources:
 
-1. **Linear** — the user's currently *active* tickets (statuses `Todo`, `In Progress`, `In Review`, `In QA` — never `Backlog`, `Triage`, `Done`, or `Canceled`).
+1. **The issue tracker** — the user's currently *active* tickets. The `Issue tracker` section of the current repo's `AGENTS.md` names the tracker and how to reach it; the calls below are written against its Linear instance (statuses `Todo`, `In Progress`, `In Review`, `In QA` — never `Backlog`, `Triage`, `Done`, or `Canceled`).
 2. **Slack messages** — tasks the user has committed to in messages they sent or threads they engaged in.
 3. **Obsidian vault** — the user's personal task management system. Vault structure and Tasks-plugin syntax are defined by the `obsidian-notes` skill (same plugin). The vault is not time-windowed — fetch its full current state.
 
-Every task in the output is an enumerated line. If a Linear ticket exists for the task, the line links to it; if not, the task is listed plainly and tagged `(no ticket)` so it can later be refined into a ticket with the **`sr-linear`** skill.
+Every task in the output is an enumerated line. If a tracker ticket exists for the task, the line links to it; if not, the task is listed plainly and tagged `(no ticket)` so it can later be turned into an issue through the issue tracker — the workflow the current repo's `AGENTS.md` `Issue tracker` section names (at Corti: the SR Home Repo's `sr-linear` skill).
 
 The list is grouped into **🔴 Now / 🟡 Next / 🟢 Later** tiers, ranked **commitments-and-deadlines-first** (see Step 4). It is printed in the terminal and sent to the user as a Slack DM.
 
@@ -40,7 +40,7 @@ Linear and the Obsidian vault are *not* time-windowed — fetch the full current
 
 ## Step 2 — Resolve identity (cache for the rest of the run)
 
-- **Linear**: `get_user` with `query: "me"` → the authenticated user's `id`, `name`, `email`.
+- **Issue tracker (Linear)**: `get_user` with `query: "me"` → the authenticated user's `id`, `name`, `email`.
 - **Slack**: `slack_read_user_profile` with no arguments → the authenticated user's Slack ID and display handle. (The Slack MCP tool descriptions also state the current user's ID directly — either source is fine.)
 
 Cache both. Do not re-resolve on retries.
@@ -51,7 +51,7 @@ Cache both. Do not re-resolve on retries.
 
 Issue 3a, 3b, and 3c in the **same tool-call batch** — they have no dependencies on each other.
 
-### 3a. Active Linear tickets
+### 3a. Active issue-tracker tickets (Linear)
 
 **Filter to active states server-side — do not pull the whole assignee history.** A `list_issues assignee:"me", limit:200` call returns mostly `Done`/`Canceled` issues (an active engineer easily has 100+ closed) and reliably overflows to a file while *still* paginating. Instead, scope the fetch to the two active status *types*:
 
