@@ -58,8 +58,14 @@ class ScopePaths:
     """Paths for one harness in one scope."""
 
     skills: Path  # where SKILL.md dirs get symlinked
-    context: Path | None = None  # where AGENTS.md gets symlinked (user scope only)
+    context: Path | None = None  # config dir for the context file and agents/ (user scope only)
     commands: Path | None = None  # /commands dir for user-invoked skill wrappers
+    context_name: str = "AGENTS.md"  # file name the harness reads user-level instructions from
+
+    @property
+    def context_file(self) -> Path:
+        """Link path of the shared context file in this harness's config dir."""
+        return self.context / self.context_name
 
 
 @dataclass
@@ -72,7 +78,8 @@ class HarnessPaths:
 
 HARNESS_PATHS: dict[str, HarnessPaths] = {
     "claude": HarnessPaths(
-        user=ScopePaths(Path.home() / ".claude" / "skills", Path.home() / ".claude"),
+        # Claude Code reads AGENTS.md in projects only; user-level instructions must be CLAUDE.md.
+        user=ScopePaths(Path.home() / ".claude" / "skills", Path.home() / ".claude", context_name="CLAUDE.md"),
         project=ScopePaths(Path.cwd() / ".claude" / "skills"),
     ),
     "codex": HarnessPaths(
@@ -105,11 +112,10 @@ HARNESS_PATHS: dict[str, HarnessPaths] = {
     ),
 }
 
-# Shared context file — linked as AGENTS.md into each harness's top-level config dir.
+# Shared context file — linked into each harness's top-level config dir under the
+# name that harness reads (ScopePaths.context_name).
 # Contains high-level agent working rules (worktree policy, verification, etc.).
-# Lives alongside per-harness files like ~/.claude/CLAUDE.md without replacing them.
 CONTEXT_FILE = REPO_ROOT / "global" / "AGENTS.md"
-CONTEXT_TARGET_NAME = "AGENTS.md"
 
 # Standalone agent definitions (e.g. title.md) — linked as a whole agents/
 # directory symlink into each harness's config tree. User scope only.
@@ -194,24 +200,32 @@ def link_skill(skill_dir: Path, target_dir: Path, copy: bool = False, force: boo
 
 
 def link_context_file(agent: str, scope: str, copy: bool = False, force: bool = False) -> str:
-    """Link global/AGENTS.md into the harness config dir. Returns 'linked', 'copied', 'exists', or 'error'."""
+    """Link global/AGENTS.md into the harness config dir. Returns 'linked', 'copied', 'exists', or 'error'.
+
+    Raises SkillctlError when a regular file with other content is in the way,
+    even with force: it can hold the user's own instructions.
+    """
     if not CONTEXT_FILE.exists():
         return "error"
 
-    target_dir = getattr(HARNESS_PATHS[agent], scope).context
-    target_dir.mkdir(parents=True, exist_ok=True)
+    target = getattr(HARNESS_PATHS[agent], scope).context_file
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file() and not target.is_symlink():
+        if target.read_bytes() == CONTEXT_FILE.read_bytes():
+            return "exists"
+        raise SkillctlError(f"{target} is a regular file; move its content elsewhere, then link again")
     copy_fn = shutil.copy2 if (copy or FORCE_COPY) else None
-    return _link_entry(CONTEXT_FILE, target_dir / CONTEXT_TARGET_NAME, copy_fn, force)
+    return _link_entry(CONTEXT_FILE, target, copy_fn, force)
 
 
 def unlink_context_file(agent: str, scope: str) -> bool:
-    """Remove the AGENTS.md symlink from the harness config dir. Returns True if removed."""
-    link_path = getattr(HARNESS_PATHS[agent], scope).context / CONTEXT_TARGET_NAME
+    """Remove the context file symlink from the harness config dir. Returns True if removed."""
+    link_path = getattr(HARNESS_PATHS[agent], scope).context_file
     if link_path.is_symlink():
         link_path.unlink()
         return True
     elif link_path.exists():
-        print(f"  SKIP {CONTEXT_TARGET_NAME}: not a symlink, leaving in place", file=sys.stderr)
+        print(f"  SKIP {link_path.name}: not a symlink, leaving in place", file=sys.stderr)
         return False
     return False
 
@@ -437,15 +451,15 @@ def cmd_link(args):
 
     if args.scope == "user" and CONTEXT_FILE.exists():
         result = link_context_file(args.agent, args.scope, copy=args.copy, force=args.force)
-        ctx_dir = getattr(HARNESS_PATHS[args.agent], args.scope).context
+        ctx_file = getattr(HARNESS_PATHS[args.agent], args.scope).context_file
         if result == "linked":
-            print(f"  LINKED {CONTEXT_TARGET_NAME} -> {ctx_dir / CONTEXT_TARGET_NAME}")
+            print(f"  LINKED {ctx_file.name} -> {ctx_file}")
         elif result == "copied":
-            print(f"  COPIED {CONTEXT_TARGET_NAME} -> {ctx_dir / CONTEXT_TARGET_NAME}")
+            print(f"  COPIED {ctx_file.name} -> {ctx_file}")
         elif result == "exists":
-            print(f"  EXISTS {CONTEXT_TARGET_NAME} (already linked)")
+            print(f"  EXISTS {ctx_file.name} (already linked)")
         else:
-            print(f"  SKIP {CONTEXT_TARGET_NAME} (see warnings above)", file=sys.stderr)
+            print(f"  SKIP {ctx_file.name} (see warnings above)", file=sys.stderr)
 
     if args.scope == "user" and AGENTS_DIR.is_dir():
         result = link_agents_dir(args.agent, copy=args.copy, force=args.force)
@@ -490,7 +504,7 @@ def cmd_unlink(args):
 
     if args.scope == "user":
         if unlink_context_file(args.agent, args.scope):
-            print(f"  REMOVED {CONTEXT_TARGET_NAME}")
+            print(f"  REMOVED {HARNESS_PATHS[args.agent].user.context_file.name}")
         if unlink_agents_dir(args.agent):
             print("  REMOVED agents/")
 
@@ -531,8 +545,7 @@ def cmd_doctor(args):
     if CONTEXT_FILE.exists():
         print(f"=== Context file: {CONTEXT_FILE.relative_to(REPO_ROOT)} ===")
         for agent in HARNESS_PATHS:
-            ctx_dir = HARNESS_PATHS[agent].user.context
-            link_path = ctx_dir / CONTEXT_TARGET_NAME
+            link_path = HARNESS_PATHS[agent].user.context_file
             if link_path.is_symlink():
                 resolved = link_path.resolve()
                 status = "[OK]" if resolved.exists() else "[BROKEN]"

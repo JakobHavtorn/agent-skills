@@ -83,11 +83,11 @@ Skill-to-skill dependencies are declared in each plugin's `plugin.json` under `d
 
 ## Context file
 
-`skillctl link` also symlinks `global/AGENTS.md` into each harness's top-level config directory as `AGENTS.md`. This file contains high-level agent working rules (worktree policy, verification) that apply across all projects. It is linked at user scope only and lives alongside per-harness files like `~/.claude/CLAUDE.md` without replacing them.
+`skillctl link` also symlinks `global/AGENTS.md` into each harness's top-level config directory, under the file name that harness reads. This file contains high-level agent working rules (worktree policy, verification) that apply across all projects. It is linked at user scope only. Claude Code reads `AGENTS.md` in projects only, so its link is named `CLAUDE.md`. `skillctl` never replaces a regular file at the link path, even with `--force`.
 
 | Harness | Context file path |
 |---|---|
-| Claude Code | `~/.claude/AGENTS.md` |
+| Claude Code | `~/.claude/CLAUDE.md` |
 | Codex CLI | `~/.codex/AGENTS.md` |
 | OpenCode | `~/.config/opencode/AGENTS.md` |
 | Cursor | `~/.cursor/AGENTS.md` |
