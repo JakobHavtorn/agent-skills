@@ -109,6 +109,13 @@ The pocock skills expect this section; it carries the content their setup doc wo
 - Repos owned by `corticph`: the tracker is Linear. Follow the SR Home Repo (`~/Documents/repos/home`); use the `sr-linear` skill.
 - Any other repo: follow the repo's own convention, and ask the user before you create tickets.
 
+## Home repos
+
+A home repo gives broad context: related repos, terms, and decisions. When a task lacks context that its own repo does not provide, read the `AGENTS.md` of the matching home repo:
+
+- Personal projects: the personal Home Repo (`~/Documents/repos/home-personal`).
+- Corti work: the SR Home Repo (`~/Documents/repos/home`).
+
 ## Config repositories
 
 Two repos manage shell, agent, and harness configuration. Both use PRs to `main`.
