@@ -111,7 +111,7 @@ The pocock skills expect this section; it carries the content their setup doc wo
 
 ## Home repos
 
-The user uses the Home Repo pattern of Matt Pocock. A home repo gives broad context: list all repos of that home, defines glossary terms, and gives agent instructions in that context. When a task seems to lack context that its own repo does not provide, read the `AGENTS.md` of the matching home repo:
+The user uses the Home Repo pattern of Matt Pocock. A home repo gives broad context: it lists all repos of that home, defines glossary terms, and gives agent instructions in that context. When a task seems to lack context that its own repo does not provide, read the `AGENTS.md` of the matching home repo:
 
 - Personal projects: the personal Home Repo (`~/Documents/repos/home-personal`).
 - Corti work: the SR Home Repo (`~/Documents/repos/home`).
