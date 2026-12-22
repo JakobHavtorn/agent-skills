@@ -106,7 +106,7 @@ Before reporting work complete, run the tests covering the changed code and the 
 The pocock skills expect this section; it carries the content their setup doc would write to `docs/agents/issue-tracker.md`. The repo's remote owner decides the tracker:
 
 - Repos owned by `JakobHavtorn`, and repos with no remote: the tracker is local files. Write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, zero-padded, in dependency order (blockers first). Follow the `to-tickets` local ticket template: what to build, blocked by, status, acceptance criteria. The triage label is `ready-for-agent`.
-- Repos owned by `corticph`: the tracker is Linear. Follow the SR Home Repo (`~/Documents/repos/home`); use the `sr-linear` skill.
+- Repos owned by `corticph`: the tracker is Linear. Follow the SR Home Repo (`~/Documents/repos/home`).
 - Any other repo: follow the repo's own convention, and ask the user before you create tickets.
 
 ## Home repos
