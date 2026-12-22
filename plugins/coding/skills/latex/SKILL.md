@@ -84,7 +84,7 @@ Re-run Step 3 after each fix. Two failed guesses on the same error → read the 
 
 Only for the personal documents listed in `references/personal-documents.md`:
 
-- CV — follow the Overleaf sync decision that the reference file links; publish the PDF to the website through a pull request.
+- CV — publish the PDF to the website through a pull request.
 - Thesis repos — local compiles only; no Overleaf remote.
 - Never commit build artifacts into the CV repo: every file in it must appear in the Overleaf project tree.
 
@@ -109,4 +109,4 @@ Only for the personal documents listed in `references/personal-documents.md`:
 ## Reference Files
 
 - `references/troubleshooting.md` — error catalog: package, font, engine, and tectonic-specific failures with fixes.
-- `references/personal-documents.md` — the pointer to the CV's Overleaf sync decision, the website publish flow, and the thesis repos.
+- `references/personal-documents.md` — the CV's Overleaf safety rules, the website publish flow, and the thesis repos.
