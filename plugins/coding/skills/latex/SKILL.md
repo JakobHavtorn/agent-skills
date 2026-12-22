@@ -4,8 +4,9 @@ description: >-
   Compile, fix, and publish LaTeX documents locally with tectonic. Build the
   CV, a thesis, a paper, or any .tex file into a PDF. Diagnose compile
   failures — missing packages, XeLaTeX and fontspec font errors, undefined
-  control sequences. Sync the Overleaf git bridge: pull before editing, push
-  to both remotes after. Publish the compiled CV PDF to the personal website.
+  control sequences. Sync the Overleaf git bridge: merge its edits into a
+  feature branch, push `main` back after the PR merges. Publish the compiled
+  CV PDF to the personal website.
   Use when the user says "compile my CV", "build the PDF", "this LaTeX will
   not compile", "update my thesis", "sync Overleaf", "add this to my CV",
   or mentions tectonic, XeLaTeX, fontspec, or a .tex file.
@@ -84,7 +85,7 @@ Re-run Step 3 after each fix. Two failed guesses on the same error → read the 
 
 Only for the personal documents listed in `references/personal-documents.md`:
 
-- CV — sync remotes before and after source edits; publish the PDF to the website through a pull request. The reference file has the exact commands.
+- CV — merge Overleaf edits into a feature branch, change `main` through a pull request, then push `main` to Overleaf; publish the PDF to the website through a pull request. The reference file has the exact commands.
 - Thesis repos — local compiles only; no Overleaf remote.
 - Never commit build artifacts into the CV repo: every file in it must appear in the Overleaf project tree.
 
