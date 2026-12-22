@@ -4,43 +4,14 @@ The rules for the CV and the theses. Read before changing or publishing them.
 
 ## The CV
 
-The CV lives in the `cv` repo (`~/Documents/repos/cv`): a Deedy XeLaTeX template, fonts bundled repo-relative (`fonts/lato/`, `fonts/raleway/`), entry point `main.tex`. Overleaf is its editing home; the repo holds the history.
+The CV lives in the `cv` repo (`~/Documents/repos/cv`): a Deedy XeLaTeX template, fonts bundled repo-relative (`fonts/lato/`, `fonts/raleway/`), entry point `main.tex`.
 
-### Remotes
+### Sync with Overleaf
 
-| Remote | Branch | Role |
-|---|---|---|
-| `origin` → GitHub | `main` | Durable history |
-| `overleaf` → the Overleaf project | `main` | The live document |
+The personal Home Repo owns the remotes, the branch and PR flow, the Overleaf login and the repo hygiene rules. Read `~/Documents/repos/home-personal/docs/adr/0002-overleaf-as-cv-editing-home.md` before you change the CV.
 
-### Flow
-
-Changes reach `main` through a pull request. Before editing locally, start a feature branch and merge the Overleaf edits into it:
-
-```bash
-git fetch --all
-git switch -c <branch> origin/main
-git merge overleaf/main
-```
-
-After editing, commit, push the branch to `origin`, and open a pull request. Merge the PR with a merge commit. A squash or rebase merge drops the Overleaf commits from `main`, and Overleaf then rejects the push.
-
-After the merge, update Overleaf from `main`:
-
-```bash
-git fetch origin
-git push overleaf origin/main:main
-```
-
-If Overleaf rejects the push because the document changed in the meantime, repeat the flow with a new branch.
-
-The histories were joined once with `--allow-unrelated-histories`; regular pulls need nothing special.
-
-Overleaf git access authenticates with username `git` plus an Overleaf authentication token; macOS stores it in the keychain after the first interactive fetch. If a fetch fails with `could not read Password`, the token is not stored yet — the user must fetch once interactively; never ask for tokens in chat or commit them anywhere.
-
-### Repo hygiene
-
-The CV repo holds no extra files: every file in it must appear in the Overleaf project tree. Never commit build artifacts (PDFs, logs) into it.
+- If a fetch fails with `could not read Password`, the Overleaf token is not stored yet. Ask the user to fetch once interactively. Never ask for tokens in chat or commit them.
+- Never commit build artifacts (PDFs, logs) into the CV repo.
 
 ### Publish to the website
 
