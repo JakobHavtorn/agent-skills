@@ -131,7 +131,7 @@ Software engineering skills — API design, code review, merge resolution, techn
 | [delete-comments](plugins/coding/skills/delete-comments) | Audit and delete code comments — categorize each (tautology, history, excuse, stale, decision record), delete the dead ones, file tickets for hacks, preserve decisions as ADRs |
 | [find-skills](plugins/coding/skills/find-skills) | Discover and install skills from the open agent skills ecosystem |
 | [frontend-design](plugins/coding/skills/frontend-design) | Distinctive, intentional visual design for new or reshaped UI |
-| [latex](plugins/coding/skills/latex) | Compile, fix, and publish LaTeX locally with tectonic — CV, theses, Overleaf sync, website publish |
+| [latex](plugins/coding/skills/latex) | Compile and fix LaTeX locally with tectonic — toolchain detection, text verification, error catalog |
 | [mermaid-diagrams](plugins/coding/skills/mermaid-diagrams) | Generate Mermaid diagrams — 32 types via lookup table linking to official docs |
 | [resolve-merge-conflicts](plugins/coding/skills/resolve-merge-conflicts) | Resolve merge/rebase conflicts hunk by hunk, traced to each side's intent |
 | [review-pr-comments](plugins/coding/skills/review-pr-comments) | Address PR review comments fetched via `gh api` |
