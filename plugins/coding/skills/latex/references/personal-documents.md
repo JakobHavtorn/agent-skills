@@ -8,8 +8,6 @@ The CV lives in the `cv` repo (`~/Documents/repos/cv`): a Deedy XeLaTeX template
 
 ### Sync with Overleaf
 
-The personal Home Repo owns the remotes, the branch and PR flow, the Overleaf login and the repo hygiene rules. Read `~/Documents/repos/home-personal/docs/adr/0002-overleaf-as-cv-editing-home.md` before you change the CV.
-
 - If a fetch fails with `could not read Password`, the Overleaf token is not stored yet. Ask the user to fetch once interactively. Never ask for tokens in chat or commit them.
 - Never commit build artifacts (PDFs, logs) into the CV repo.
 
