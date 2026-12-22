@@ -15,18 +15,24 @@ The CV lives in the `cv` repo (`~/Documents/repos/cv`): a Deedy XeLaTeX template
 
 ### Flow
 
-Before editing locally:
+Changes reach `main` through a pull request. Before editing locally, start a feature branch and merge the Overleaf edits into it:
 
 ```bash
-git pull overleaf main
+git fetch --all
+git switch -c <branch> origin/main
+git merge overleaf/main
 ```
 
-After editing, commit once, then push to both remotes:
+After editing, commit, push the branch to `origin`, and open a pull request. Merge the PR with a merge commit. A squash or rebase merge drops the Overleaf commits from `main`, and Overleaf then rejects the push.
+
+After the merge, update Overleaf from `main`:
 
 ```bash
-git push origin main
-git push overleaf main
+git fetch origin
+git push overleaf origin/main:main
 ```
+
+If Overleaf rejects the push because the document changed in the meantime, repeat the flow with a new branch.
 
 The histories were joined once with `--allow-unrelated-histories`; regular pulls need nothing special.
 
