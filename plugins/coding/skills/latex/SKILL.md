@@ -1,19 +1,18 @@
 ---
 name: latex
 description: >-
-  Compile, fix, and publish LaTeX documents locally with tectonic. Build the
+  Compile and fix LaTeX documents locally with tectonic. Build the
   CV, a thesis, a paper, or any .tex file into a PDF. Diagnose compile
   failures — missing packages, XeLaTeX and fontspec font errors, undefined
-  control sequences. Sync the CV with Overleaf. Publish the compiled CV PDF
-  to the personal website.
+  control sequences.
   Use when the user says "compile my CV", "build the PDF", "this LaTeX will
-  not compile", "update my thesis", "sync Overleaf", "add this to my CV",
+  not compile", "update my thesis", "add this to my CV",
   or mentions tectonic, XeLaTeX, fontspec, or a .tex file.
 ---
 
 # LaTeX
 
-Compile LaTeX documents locally with tectonic — a self-contained XeTeX engine that downloads packages on demand — and follow each document's own publish flow. Overleaf stays the editing home for the CV; local compiles replace the manual Overleaf PDF export.
+Compile LaTeX documents locally with tectonic — a self-contained XeTeX engine that downloads packages on demand — and follow the rules of each document's own repo.
 
 ## Step 1: Detect the toolchain and the document
 
@@ -28,7 +27,7 @@ command -v xelatex latexmk || echo "no tex live"
 
 Then find the document. The entry point is the newest `.tex` file that contains `\documentclass`; class files (`.cls`) and a `fonts/` directory next to it belong to the same document.
 
-Gate: if the document is the CV or a thesis, read `references/personal-documents.md` before changing or publishing anything — those documents have their own sync and publish rules.
+Gate: read the `AGENTS.md` of the document's repo, if it has one, before changing or publishing anything — it holds the document's own sync and publish rules.
 
 ## Step 2: Read the document before compiling
 
@@ -82,11 +81,7 @@ Re-run Step 3 after each fix. Two failed guesses on the same error → read the 
 
 ## Step 6: Follow the document's own flow
 
-Only for the personal documents listed in `references/personal-documents.md`:
-
-- CV — publish the PDF to the website through a pull request.
-- Thesis repos — local compiles only; no Overleaf remote.
-- Never commit build artifacts into the CV repo: every file in it must appear in the Overleaf project tree.
+Sync and publish as the `AGENTS.md` of the document's repo says. Without such rules, stop at the verified PDF. Commit build artifacts only when the repo already tracks them.
 
 ## Step 7: Report
 
@@ -102,11 +97,10 @@ Only for the personal documents listed in `references/personal-documents.md`:
 |---|---|---|
 | Engine | tectonic | MacTeX machines: `latexmk -xelatex` |
 | Working directory | The `.tex` file's directory | Never a parent — relative font paths break |
-| Output directory | Scratch dir outside the repo | The CV repo must stay free of artifacts |
+| Output directory | Scratch dir outside the repo | The source repo stays free of artifacts |
 | Compile count | Once; rerun on fix or if references unresolved | Bibliographies can need a second pass |
 | Warnings | Report, do not fix | User asks for typographic polish |
 
 ## Reference Files
 
 - `references/troubleshooting.md` — error catalog: package, font, engine, and tectonic-specific failures with fixes.
-- `references/personal-documents.md` — the CV's Overleaf safety rules, the website publish flow, and the thesis repos.
