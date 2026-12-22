@@ -735,6 +735,61 @@ def test_unlink_commands_removes_only_managed():
 
 
 # ---------------------------------------------------------------------------
+# Context file — linked under the name each harness reads
+# ---------------------------------------------------------------------------
+
+
+def _with_context_harness(check):
+    """Run check(config_dir) with a "demo" harness that reads CLAUDE.md."""
+    config_dir = Path(tempfile.mkdtemp()) / "config"
+    paths = skillctl.ScopePaths(config_dir / "skills", config_dir, context_name="CLAUDE.md")
+    skillctl.HARNESS_PATHS["demo"] = skillctl.HarnessPaths(user=paths, project=paths)
+    try:
+        check(config_dir)
+    finally:
+        del skillctl.HARNESS_PATHS["demo"]
+
+
+def test_context_file_name_per_harness():
+    """Claude Code reads user-level CLAUDE.md; every other harness reads AGENTS.md."""
+    names = {agent: paths.user.context_file.name for agent, paths in skillctl.HARNESS_PATHS.items()}
+    assert names.pop("claude") == "CLAUDE.md"
+    assert set(names.values()) == {"AGENTS.md"}
+
+
+def test_context_file_link_and_unlink():
+    """Link uses the harness's file name, is idempotent, and unlink removes it."""
+
+    def check(config_dir):
+        target = config_dir / "CLAUDE.md"
+        assert skillctl.link_context_file("demo", "user") == "linked"
+        assert target.resolve() == skillctl.CONTEXT_FILE.resolve()
+        assert skillctl.link_context_file("demo", "user") == "exists"
+        assert skillctl.unlink_context_file("demo", "user")
+        assert not target.is_symlink()
+
+    _with_context_harness(check)
+
+
+def test_context_file_keeps_handwritten_file():
+    """A regular file with the user's own content survives --force."""
+
+    def check(config_dir):
+        config_dir.mkdir()
+        target = config_dir / "CLAUDE.md"
+        target.write_text("my own rules\n")
+        try:
+            skillctl.link_context_file("demo", "user", force=True)
+        except skillctl.SkillctlError:
+            pass
+        else:
+            raise AssertionError("expected SkillctlError")
+        assert target.read_text() == "my own rules\n"
+
+    _with_context_harness(check)
+
+
+# ---------------------------------------------------------------------------
 # Runner — allow ``python3 tests/test_skillctl.py``
 # ---------------------------------------------------------------------------
 
