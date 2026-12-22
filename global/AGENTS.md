@@ -29,6 +29,10 @@ Write in [Simplified Technical English](https://en.wikipedia.org/wiki/Simplified
 - Push when the task includes shipping the work; otherwise ask first.
 - Keep chat replies within one screen. Put depth into files and PRs.
 
+## Notes
+
+The user keeps daily, meeting, project, and permanent notes in an Obsidian vault. Load the `obsidian-notes` skill for vault conventions; prefer the Obsidian MCP over filesystem edits.
+
 ## Diagrams
 
 Use [Mermaid](https://mermaid.js/) for diagrams and flowcharts when visual structure aids understanding, avoid ASCII art. Skip it for trivial or linear content. Use the `mermaid-diagrams` skill when available for current syntax across diagram types. Use step curves (`%%{init: {'flowchart': {'curve': 'step'}}}%%`) when 90° edges read better, and HTML for label formatting (`<br>`, `<b>`).
@@ -91,15 +95,11 @@ git branch -d <branch>
 
 ## Tests
 
-Before writing tests, study how the project structures them: file layout, fixtures, helpers, and builders. Then look for reuse. Extending an existing file, class, or test is often cleaner than adding a new file. When testing a behavior requires new structure, keep the new file minimal and follow the established conventions.
+Before writing tests, study how the project structures them: file layout, fixtures, helpers, and builders. Then look for reuse. Extending an existing file, class, or test can be cleaner than adding a new file. When testing a behavior requires new structure, keep the new file minimal and follow the established conventions.
 
 ## Code verification
 
 Before reporting work complete, run the tests covering the changed code and the linter on changed files. If no test suite exists, smoke-test the changed path directly. Never claim "done" without exercising the change.
-
-## Notes
-
-The user keeps daily, meeting, project, and permanent notes in an Obsidian vault. Load the `obsidian-notes` skill for vault conventions; prefer the Obsidian MCP over filesystem edits.
 
 ## Issue tracker
 
@@ -111,7 +111,7 @@ The pocock skills expect this section; it carries the content their setup doc wo
 
 ## Home repos
 
-A home repo gives broad context: related repos, terms, and decisions. When a task lacks context that its own repo does not provide, read the `AGENTS.md` of the matching home repo:
+The user uses the Home Repo pattern of Matt Pocock. A home repo gives broad context: list all repos of that home, defines glossary terms, and gives agent instructions in that context. When a task seems to lack context that its own repo does not provide, read the `AGENTS.md` of the matching home repo:
 
 - Personal projects: the personal Home Repo (`~/Documents/repos/home-personal`).
 - Corti work: the SR Home Repo (`~/Documents/repos/home`).
