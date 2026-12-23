@@ -208,6 +208,15 @@ def test_extract_omp_text_empty():
     assert skillctl._extract_omp_text("not json\n{}\n") == ""
 
 
+def test_runner_args_end_with_prompt():
+    """Every runner builds an argument list that ends with the prompt."""
+    for name, runner in skillctl.RUNNERS.items():
+        args = runner["args_fn"]("hello", "some-model")
+        assert isinstance(args, list), f"{name}: args_fn returned {args!r}"
+        assert args[-1] == "hello", f"{name}: prompt is not the last argument"
+        assert "some-model" in args, f"{name}: model is missing"
+
+
 # ---------------------------------------------------------------------------
 # sync — sources, pins, provenance, classification, validation
 # ---------------------------------------------------------------------------
