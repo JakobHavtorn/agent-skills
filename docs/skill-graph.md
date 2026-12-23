@@ -54,6 +54,7 @@ end
 subgraph pm["pm (native)"]
   obsidian-notes
   prioritize-tasks
+  recap
   standup-summary
 end
 
@@ -103,6 +104,7 @@ end
   prometheus-label-strategy -.-> dpm-finder
   prometheus-label-strategy --> prometheus-cardinality-troubleshooter
   prometheus-label-strategy --> promql
+  recap --> obsidian-notes
   standup-summary --> obsidian-notes
   tdd --> code-review
   tdd --> codebase-design

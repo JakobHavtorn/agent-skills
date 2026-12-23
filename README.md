@@ -146,6 +146,7 @@ Project management and team productivity skills.
 |---|---|
 | [obsidian-notes](plugins/pm/skills/obsidian-notes) | Vault conventions and workflows for the user's Obsidian Zettelkasten — daily, meeting, project, permanent, and literature notes via the Obsidian MCP |
 | [prioritize-tasks](plugins/pm/skills/prioritize-tasks) | Prioritized task list from Linear, Slack, and To-do doc |
+| [recap](plugins/pm/skills/recap) | Recap the current thread after a gap: live state of PRs, tickets, branches; verdict, decisions, next steps |
 | [standup-summary](plugins/pm/skills/standup-summary) | Standup recap from Linear activity and Slack messages |
 
 ### `learning`
