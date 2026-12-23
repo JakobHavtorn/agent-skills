@@ -4,6 +4,7 @@
   "dependencies": {
     "obsidian-notes": ["obsidian-markdown"],
     "prioritize-tasks": ["obsidian-notes"],
+    "recap": ["obsidian-notes"],
     "standup-summary": ["obsidian-notes"]
   }
 }

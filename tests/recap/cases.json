@@ -1,0 +1,23 @@
+{
+  "should_trigger": [
+    "Are we done here?",
+    "Merged?",
+    "Status?",
+    "What did we do here?",
+    "We talked about adapting the word-by-word streaming protocol. Where did we leave that?",
+    "What is our PR?",
+    "Did you push all recent changes",
+    "Which follow-ups are still todo or ongoing, and which are done?",
+    "Without assuming I remember the context, relist those bullets.",
+    "I have a different agent on this now. Please remind yourself about the admin privileges work we did earlier.",
+    "Catch me up on this thread, I've been away for a week"
+  ],
+  "should_not_trigger": [
+    "Give me a standup summary for today",
+    "Recap my recent work from the last 2 days",
+    "Write a handoff document so another agent can continue this",
+    "Prioritize my tasks",
+    "Summarize this Notion page for me",
+    "Open a PR for this branch"
+  ]
+}
