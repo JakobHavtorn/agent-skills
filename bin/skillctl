@@ -737,6 +737,7 @@ def _claude_args(prompt: str, model: str | None) -> list[str]:
     if model:
         args += ["--model", model]
     args.append(prompt)
+    return args
 
 
 def _omp_args(prompt: str, model: str | None) -> list[str]:
